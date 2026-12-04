@@ -6,3 +6,4 @@ dist/
 .mcp*
 coverage/
 docs-site/
+perf/resultats/

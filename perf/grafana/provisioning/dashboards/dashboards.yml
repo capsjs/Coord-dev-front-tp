@@ -1,0 +1,9 @@
+# Tableaux de bord chargés automatiquement depuis perf/grafana/dashboards.
+apiVersion: 1
+providers:
+  - name: Coord Events
+    folder: Coord Events
+    type: file
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards
