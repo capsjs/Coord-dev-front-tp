@@ -73,6 +73,16 @@ export async function listUpcomingEvents({
   );
 }
 
+export async function listCalendarEvents(dateFrom, dateTo) {
+  return query(
+    `SELECT id, title, date
+     FROM events
+     WHERE date >= ? AND date <= ?
+     ORDER BY date ASC, id ASC`,
+    [`${dateFrom} 00:00:00`, `${dateTo} 23:59:59`],
+  );
+}
+
 export async function listEventsRegisteredBy(userId) {
   return query(
     `${SELECT_EVENTS} JOIN registrations r ON r.event_id = e.id WHERE r.user_id = ? ORDER BY e.date ASC, e.id ASC`,

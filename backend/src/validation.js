@@ -141,7 +141,7 @@ function validateCalendarDate(value, field) {
   }
 }
 
-export function parseEventFilters({ q, location, dateFrom, dateTo }) {
+export function validateEventDateRange(dateFrom, dateTo) {
   validateCalendarDate(dateFrom, "dateFrom");
   validateCalendarDate(dateTo, "dateTo");
 
@@ -150,6 +150,10 @@ export function parseEventFilters({ q, location, dateFrom, dateTo }) {
       "La date de début doit précéder ou être égale à la date de fin",
     );
   }
+}
+
+export function parseEventFilters({ q, location, dateFrom, dateTo }) {
+  validateEventDateRange(dateFrom, dateTo);
 
   return {
     keyword: optionalString(q, "q"),
@@ -158,7 +162,6 @@ export function parseEventFilters({ q, location, dateFrom, dateTo }) {
     dateTo,
   };
 }
-
 /** Valide le corps d'un EventInput (création et modification). */
 export function parseEventInput(body = {}) {
   return {
