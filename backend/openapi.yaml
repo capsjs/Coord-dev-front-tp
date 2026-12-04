@@ -38,10 +38,10 @@ paths:
     get:
       tags: [Santé]
       summary: État de l'API
-      description: 'Public. Permet de vérifier que l''API répond (utilisé par make up et la CI).'
+      description: "Public. Permet de vérifier que l'API répond (utilisé par make up et la CI)."
       operationId: getHealth
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
@@ -55,90 +55,90 @@ paths:
     post:
       tags: [Auth]
       summary: Créer un compte
-      description: 'Public. Crée un compte `participant` (par défaut) ou `organizer` et renvoie directement un jeton de connexion.'
+      description: "Public. Crée un compte `participant` (par défaut) ou `organizer` et renvoie directement un jeton de connexion."
       operationId: register
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/RegisterInput' }
+            schema: { $ref: "#/components/schemas/RegisterInput" }
       responses:
-        '201':
+        "201":
           description: Compte créé, utilisateur connecté
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/AuthResponse' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '409':
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409":
           description: Email déjà utilisé
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+              schema: { $ref: "#/components/schemas/Error" }
               example: { error: Un compte existe déjà avec cet email }
 
   /api/auth/login:
     post:
       tags: [Auth]
       summary: Se connecter
-      description: 'Public. Renvoie un jeton JWT à envoyer ensuite dans l''en-tête `Authorization`.'
+      description: "Public. Renvoie un jeton JWT à envoyer ensuite dans l'en-tête `Authorization`."
       operationId: login
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/LoginInput' }
+            schema: { $ref: "#/components/schemas/LoginInput" }
       responses:
-        '200':
+        "200":
           description: Connexion réussie
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/AuthResponse' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401':
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401":
           description: Identifiants incorrects
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+              schema: { $ref: "#/components/schemas/Error" }
               example: { error: Email ou mot de passe incorrect }
 
   /api/auth/me:
     get:
       tags: [Auth]
       summary: Voir son profil
-      description: 'Renvoie le profil de l''utilisateur connecté.'
+      description: "Renvoie le profil de l'utilisateur connecté."
       operationId: getMe
       security: [{ bearerAuth: [] }]
       responses:
-        '200':
+        "200":
           description: Profil
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     patch:
       tags: [Auth]
       summary: Modifier son nom et/ou son email
-      description: 'Modifie le nom et/ou l''email de l''utilisateur connecté. Au moins un des deux champs est requis.'
+      description: "Modifie le nom et/ou l'email de l'utilisateur connecté. Au moins un des deux champs est requis."
       operationId: updateMe
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/UpdateMeInput' }
+            schema: { $ref: "#/components/schemas/UpdateMeInput" }
       responses:
-        '200':
+        "200":
           description: Profil mis à jour
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '409':
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
           description: Email déjà utilisé
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+              schema: { $ref: "#/components/schemas/Error" }
               example: { error: Un compte existe déjà avec cet email }
     delete:
       tags: [Auth]
@@ -150,46 +150,52 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/PasswordInput' }
+            schema: { $ref: "#/components/schemas/PasswordInput" }
       responses:
-        '204': { description: Compte supprimé }
-        '400':
+        "204": { description: Compte supprimé }
+        "400":
           description: Mot de passe incorrect (la session reste valide), ou dernier administrateur
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+              schema: { $ref: "#/components/schemas/Error" }
               examples:
                 motDePasseIncorrect:
                   value: { error: Mot de passe incorrect }
                 dernierAdmin:
-                  value: { error: "Impossible de supprimer ce compte : c'est le dernier administrateur" }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+                  value:
+                    {
+                      error: "Impossible de supprimer ce compte : c'est le dernier administrateur",
+                    }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/auth/me/password:
     put:
       tags: [Auth]
       summary: Changer son mot de passe
-      description: 'Le mot de passe actuel est redemandé avant de le remplacer.'
+      description: "Le mot de passe actuel est redemandé avant de le remplacer."
       operationId: changePassword
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/ChangePasswordInput' }
+            schema: { $ref: "#/components/schemas/ChangePasswordInput" }
       responses:
-        '204': { description: Mot de passe modifié }
-        '400':
+        "204": { description: Mot de passe modifié }
+        "400":
           description: Mot de passe actuel incorrect (la session reste valide), ou nouveau mot de passe invalide
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+              schema: { $ref: "#/components/schemas/Error" }
               examples:
                 motDePasseActuelIncorrect:
                   value: { error: Mot de passe actuel incorrect }
                 nouveauMotDePasseInvalide:
-                  value: { error: Le champ « newPassword » doit contenir au moins 8 caractères }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+                  value:
+                    {
+                      error: Le champ « newPassword » doit contenir au moins 8 caractères,
+                    }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/auth/me/registrations:
     get:
@@ -201,58 +207,88 @@ paths:
       operationId: listMyRegistrations
       security: [{ bearerAuth: [] }]
       responses:
-        '200':
+        "200":
           description: Événements auxquels l'utilisateur est inscrit
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Event' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+                items: { $ref: "#/components/schemas/Event" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
 
+  /api/events/{id}/registrations/export:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Inscriptions]
+      summary: Exporter les participants d’un événement en CSV
+      description: |
+        Réservé à l’organisateur de l’événement ou à un admin.
+        Le CSV UTF-8 contient les colonnes nom et email, dans l’ordre des inscriptions.
+        Sans inscription, le fichier contient uniquement ses en-têtes.
+      operationId: exportEventRegistrations
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Liste des participants au format CSV
+          headers:
+            Content-Disposition:
+              description: Pièce jointe nommée participants-{id}.csv.
+              schema: { type: string }
+          content:
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Ni organisateur de l’événement, ni admin
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/EventNotFound" }
   # ---------------------------------------------------------------- Admin
   /api/admin/users:
     get:
       tags: [Admin]
       summary: Lister les comptes
-      description: 'Réservé aux admins. Filtre optionnel par rôle, du plus récent au plus ancien.'
+      description: "Réservé aux admins. Filtre optionnel par rôle, du plus récent au plus ancien."
       operationId: listUsers
       security: [{ bearerAuth: [] }]
       parameters:
         - name: role
           in: query
           required: false
-          schema: { $ref: '#/components/schemas/Role' }
+          schema: { $ref: "#/components/schemas/Role" }
       responses:
-        '200':
+        "200":
           description: Liste des comptes
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/User' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+                items: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/admin/users/{id}:
     parameters:
-      - $ref: '#/components/parameters/Id'
+      - $ref: "#/components/parameters/Id"
     get:
       tags: [Admin]
       summary: Voir un compte
-      description: 'Réservé aux admins.'
+      description: "Réservé aux admins."
       operationId: getUser
       security: [{ bearerAuth: [] }]
       responses:
-        '200':
+        "200":
           description: Compte
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
     patch:
       tags: [Admin]
       summary: Changer le rôle d'un compte
@@ -263,29 +299,29 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/RoleInput' }
+            schema: { $ref: "#/components/schemas/RoleInput" }
       responses:
-        '200':
+        "200":
           description: Compte mis à jour
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
     delete:
       tags: [Admin]
       summary: Supprimer un compte
-      description: 'Réservé aux admins. Un admin ne peut pas supprimer son propre compte (utiliser DELETE /api/auth/me), ni le dernier admin.'
+      description: "Réservé aux admins. Un admin ne peut pas supprimer son propre compte (utiliser DELETE /api/auth/me), ni le dernier admin."
       operationId: deleteUser
       security: [{ bearerAuth: [] }]
       responses:
-        '204': { description: Compte supprimé }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        "204": { description: Compte supprimé }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   # ---------------------------------------------------------------- Événements
   /api/events:
@@ -295,15 +331,43 @@ paths:
       description: |
         Public. Renvoie uniquement les événements dont la date n'est pas encore passée,
         triés par date croissante (le plus proche en premier). — F04
+        Tous les filtres fournis doivent être satisfaits. Si aucun événement ne correspond,
+        la réponse est un tableau vide.
       operationId: listEvents
+      parameters:
+        - name: q
+          in: query
+          allowReserved: true
+          allowEmptyValue: true
+          description: Recherche partielle littérale dans le titre ou la description, sans distinction de casse ni d'accent. Une valeur vide est ignorée.
+          schema: { type: string, maxLength: 255 }
+          example: atelier
+        - name: location
+          in: query
+          allowReserved: true
+          allowEmptyValue: true
+          description: Recherche partielle littérale dans le lieu, sans distinction de casse ni d'accent. Une valeur vide est ignorée.
+          schema: { type: string, maxLength: 255 }
+          example: Lyon
+        - name: dateFrom
+          in: query
+          description: Premier jour inclus, au format AAAA-MM-JJ (UTC).
+          schema: { type: string, format: date }
+          example: "2027-04-01"
+        - name: dateTo
+          in: query
+          description: Dernier jour inclus, au format AAAA-MM-JJ (UTC). Doit être égal ou postérieur à dateFrom.
+          schema: { type: string, format: date }
+          example: "2027-04-30"
       responses:
-        '200':
+        "200":
           description: Événements à venir
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Event' }
+                items: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     post:
       tags: [Événements]
       summary: Créer un événement
@@ -316,32 +380,32 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/EventInput' }
+            schema: { $ref: "#/components/schemas/EventInput" }
       responses:
-        '201':
+        "201":
           description: Événement créé
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Event' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/events/{id}:
     parameters:
-      - $ref: '#/components/parameters/Id'
+      - $ref: "#/components/parameters/Id"
     get:
       tags: [Événements]
       summary: Voir le détail d'un événement
       description: Public. Fonctionne aussi pour un événement passé. — F05
       operationId: getEvent
       responses:
-        '200':
+        "200":
           description: Événement
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Event' }
-        '404': { $ref: '#/components/responses/EventNotFound' }
+              schema: { $ref: "#/components/schemas/Event" }
+        "404": { $ref: "#/components/responses/EventNotFound" }
     put:
       tags: [Événements]
       summary: Modifier un événement
@@ -355,17 +419,17 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/EventInput' }
+            schema: { $ref: "#/components/schemas/EventInput" }
       responses:
-        '200':
+        "200":
           description: Événement modifié
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Event' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotOwner' }
-        '404': { $ref: '#/components/responses/EventNotFound' }
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/NotOwner" }
+        "404": { $ref: "#/components/responses/EventNotFound" }
     delete:
       tags: [Événements]
       summary: Supprimer un événement
@@ -375,15 +439,45 @@ paths:
       operationId: deleteEvent
       security: [{ bearerAuth: [] }]
       responses:
-        '204': { description: Événement supprimé }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotOwner' }
-        '404': { $ref: '#/components/responses/EventNotFound' }
+        "204": { description: Événement supprimé }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/NotOwner" }
+        "404": { $ref: "#/components/responses/EventNotFound" }
 
+  /api/events/calendar:
+    get:
+      tags: [Événements]
+      summary: Lister les événements du calendrier
+      description: |
+        Public. Renvoie les événements passés et à venir dans la période demandée,
+        triés par date croissante. Renvoie un tableau vide si la période ne contient aucun événement.
+      operationId: listCalendarEvents
+      parameters:
+        - name: dateFrom
+          in: query
+          required: true
+          description: Premier jour inclus (format AAAA-MM-JJ, UTC).
+          schema: { type: string, format: date }
+          example: "2027-04-01"
+        - name: dateTo
+          in: query
+          required: true
+          description: Dernier jour inclus (format AAAA-MM-JJ, UTC), égal ou postérieur à dateFrom.
+          schema: { type: string, format: date }
+          example: "2027-04-30"
+      responses:
+        "200":
+          description: Événements de la période demandée
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CalendarEvent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   # ---------------------------------------------------------------- Inscriptions
   /api/events/{id}/registrations:
     parameters:
-      - $ref: '#/components/parameters/Id'
+      - $ref: "#/components/parameters/Id"
     get:
       tags: [Inscriptions]
       summary: Lister les participants d'un événement
@@ -394,21 +488,24 @@ paths:
       operationId: listEventRegistrations
       security: [{ bearerAuth: [] }]
       responses:
-        '200':
+        "200":
           description: Inscriptions à l'événement
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/EventRegistration' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403':
+                items: { $ref: "#/components/schemas/EventRegistration" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
           description: Ni organisateur de l'événement, ni admin
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
-              example: { error: Seul l'organisateur de l'événement peut voir la liste des participants }
-        '404': { $ref: '#/components/responses/EventNotFound' }
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                {
+                  error: Seul l'organisateur de l'événement peut voir la liste des participants,
+                }
+        "404": { $ref: "#/components/responses/EventNotFound" }
     post:
       tags: [Inscriptions]
       summary: M'inscrire à un événement
@@ -418,25 +515,25 @@ paths:
       operationId: registerToEvent
       security: [{ bearerAuth: [] }]
       responses:
-        '201':
+        "201":
           description: Inscription enregistrée
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Registration' }
-        '400':
+              schema: { $ref: "#/components/schemas/Registration" }
+        "400":
           description: Événement déjà passé
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+              schema: { $ref: "#/components/schemas/Error" }
               example: { error: Cet événement est déjà passé }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/EventNotFound' }
-        '409':
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/EventNotFound" }
+        "409":
           description: Déjà inscrit, ou événement complet
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+              schema: { $ref: "#/components/schemas/Error" }
               examples:
                 dejaInscrit:
                   value: { error: Vous êtes déjà inscrit à cet événement }
@@ -445,7 +542,7 @@ paths:
 
   /api/events/{id}/registrations/me:
     parameters:
-      - $ref: '#/components/parameters/Id'
+      - $ref: "#/components/parameters/Id"
     delete:
       tags: [Inscriptions]
       summary: Me désinscrire d'un événement
@@ -453,13 +550,13 @@ paths:
       operationId: unregisterFromEvent
       security: [{ bearerAuth: [] }]
       responses:
-        '204': { description: Désinscription effectuée }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404':
+        "204": { description: Désinscription effectuée }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
           description: Événement introuvable ou utilisateur non inscrit
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+              schema: { $ref: "#/components/schemas/Error" }
               example: { error: Vous n'êtes pas inscrit à cet événement }
 
 components:
@@ -481,40 +578,54 @@ components:
       description: Données invalides
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema: { $ref: "#/components/schemas/Error" }
           example: { error: Le champ « title » est requis }
     Unauthorized:
       description: Jeton absent, invalide ou expiré
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema: { $ref: "#/components/schemas/Error" }
           example: { error: Authentification requise }
     Forbidden:
       description: Rôle insuffisant
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema: { $ref: "#/components/schemas/Error" }
           example: { error: Accès refusé }
     NotOwner:
       description: Ni organisateur de l'événement, ni admin
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
-          example: { error: Seul l'organisateur de l'événement peut le modifier }
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            { error: Seul l'organisateur de l'événement peut le modifier }
     NotFound:
       description: Utilisateur introuvable
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema: { $ref: "#/components/schemas/Error" }
           example: { error: Utilisateur introuvable }
     EventNotFound:
       description: Événement introuvable
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema: { $ref: "#/components/schemas/Error" }
           example: { error: Événement introuvable }
 
   schemas:
+    CalendarEvent:
+      type: object
+      required: [id, title, date]
+      additionalProperties: false
+      properties:
+        id: { type: integer, minimum: 1 }
+        title: { type: string }
+        date:
+          type: string
+          format: date-time
+          description: Date et heure de début de l'événement en UTC.
+          example: "2027-04-12T18:30:00Z"
+
     Error:
       type: object
       required: [error]
@@ -532,7 +643,7 @@ components:
         id: { type: integer, example: 2 }
         email: { type: string, format: email, example: orga@events.local }
         name: { type: string, example: Olivia Orga }
-        role: { $ref: '#/components/schemas/Role' }
+        role: { $ref: "#/components/schemas/Role" }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -542,16 +653,24 @@ components:
       properties:
         token:
           type: string
-          description: 'JWT à envoyer dans `Authorization: Bearer <token>`'
-        user: { $ref: '#/components/schemas/User' }
+          description: "JWT à envoyer dans `Authorization: Bearer <token>`"
+        user: { $ref: "#/components/schemas/User" }
 
     RegisterInput:
       type: object
       required: [name, email, password]
       properties:
-        name: { type: string, minLength: 2, maxLength: 100, example: Jeanne Dupont }
+        name:
+          { type: string, minLength: 2, maxLength: 100, example: Jeanne Dupont }
         email: { type: string, format: email, example: jeanne@example.com }
-        password: { type: string, format: password, minLength: 8, maxLength: 128, example: motdepasse123 }
+        password:
+          {
+            type: string,
+            format: password,
+            minLength: 8,
+            maxLength: 128,
+            example: motdepasse123,
+          }
         role:
           type: string
           enum: [participant, organizer]
@@ -577,7 +696,8 @@ components:
       required: [currentPassword, newPassword]
       properties:
         currentPassword: { type: string, format: password }
-        newPassword: { type: string, format: password, minLength: 8, maxLength: 128 }
+        newPassword:
+          { type: string, format: password, minLength: 8, maxLength: 128 }
 
     PasswordInput:
       type: object
@@ -589,24 +709,42 @@ components:
       type: object
       required: [role]
       properties:
-        role: { $ref: '#/components/schemas/Role' }
+        role: { $ref: "#/components/schemas/Role" }
 
     EventInput:
       type: object
       required: [title, date, location]
       properties:
-        title: { type: string, minLength: 3, maxLength: 150, example: Meetup JavaScript Lyon }
-        description: { type: string, maxLength: 5000, default: '', example: Soirée de talks autour de React 19. }
+        title:
+          {
+            type: string,
+            minLength: 3,
+            maxLength: 150,
+            example: Meetup JavaScript Lyon,
+          }
+        description:
+          {
+            type: string,
+            maxLength: 5000,
+            default: "",
+            example: Soirée de talks autour de React 19.,
+          }
         date:
           type: string
           format: date-time
           description: Date et heure de début, dans le futur.
-          example: '2026-12-15T18:00:00.000Z'
-        location: { type: string, minLength: 2, maxLength: 255, example: 'La Cordée, Lyon' }
+          example: "2026-12-15T18:00:00.000Z"
+        location:
+          {
+            type: string,
+            minLength: 2,
+            maxLength: 255,
+            example: "La Cordée, Lyon",
+          }
         price: { type: number, minimum: 0, default: 0, example: 10 }
         currency:
           type: string
-          pattern: '^[A-Z]{3}$'
+          pattern: "^[A-Z]{3}$"
           default: EUR
           description: Code devise ISO 4217.
           example: EUR
@@ -622,13 +760,34 @@ components:
 
     Event:
       type: object
-      required: [id, title, description, date, location, price, currency, capacity, remainingSeats, organizerId, organizer, createdAt, updatedAt]
+      required:
+        [
+          id,
+          title,
+          description,
+          date,
+          location,
+          price,
+          currency,
+          capacity,
+          remainingSeats,
+          organizerId,
+          organizer,
+          createdAt,
+          updatedAt,
+        ]
       properties:
         id: { type: integer, example: 1 }
         title: { type: string, example: Meetup JavaScript Lyon }
-        description: { type: string, example: Soirée de talks autour de React 19. }
-        date: { type: string, format: date-time, example: '2026-12-15T18:00:00.000Z' }
-        location: { type: string, example: 'La Cordée, Lyon' }
+        description:
+          { type: string, example: Soirée de talks autour de React 19. }
+        date:
+          {
+            type: string,
+            format: date-time,
+            example: "2026-12-15T18:00:00.000Z",
+          }
+        location: { type: string, example: "La Cordée, Lyon" }
         price: { type: number, example: 10 }
         currency: { type: string, example: EUR }
         capacity:
@@ -642,8 +801,13 @@ components:
           minimum: 0
           description: Places restantes ; `0` si l'événement est complet, `null` si pas de limite.
           example: 12
-        organizerId: { type: integer, description: Id de l'utilisateur qui a créé l'événement, example: 2 }
-        organizer: { $ref: '#/components/schemas/EventOrganizer' }
+        organizerId:
+          {
+            type: integer,
+            description: Id de l'utilisateur qui a créé l'événement,
+            example: 2,
+          }
+        organizer: { $ref: "#/components/schemas/EventOrganizer" }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -671,7 +835,7 @@ components:
         eventId: { type: integer, example: 1 }
         userId: { type: integer, example: 3 }
         createdAt: { type: string, format: date-time }
-        user: { $ref: '#/components/schemas/RegistrationUser' }
+        user: { $ref: "#/components/schemas/RegistrationUser" }
 
     RegistrationUser:
       type: object
@@ -679,4 +843,5 @@ components:
       properties:
         id: { type: integer, example: 3 }
         name: { type: string, example: Paul Participant }
-        email: { type: string, format: email, example: participant@events.local }
+        email:
+          { type: string, format: email, example: participant@events.local }

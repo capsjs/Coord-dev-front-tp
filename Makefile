@@ -2,7 +2,7 @@ COMPOSE := docker compose
 API_URL ?= http://localhost:3000
 
 .DEFAULT_GOAL := help
-.PHONY: help up down restart build rebuild logs logs-db ps reset test lint install hooks coverage bdd bdd-api shell db docs health
+.PHONY: help up down restart build rebuild logs logs-db ps reset test lint install hooks coverage bdd bdd-api charge charge-cloud grafana grafana-stop shell db docs health
 
 help: ## Affiche cette aide
 	@echo "Commandes disponibles :"
@@ -97,6 +97,36 @@ bdd-api: ## Scénarios Gherkin, niveau API seulement (sans navigateur)
 	@test -d e2e/node_modules || (cd e2e && npm ci)
 	@for i in $$(seq 1 60); do curl -sf $(API_URL)/api/health >/dev/null && break; sleep 1; done
 	cd e2e && API_URL=$(API_URL) npm run test:api
+
+VUS ?= 50
+COMPOSE_CHARGE := $(COMPOSE) -p coord-events-charge -f docker-compose.charge.yml
+
+charge: ## Test de charge k6 (l'API doit tourner) ; VUS=300 pour un stress ; courbes dans Grafana si make grafana
+	@mkdir -p perf/resultats
+	@if curl -sf http://localhost:8086/ping >/dev/null; then echo "Mesures envoyées à Grafana : http://localhost:3001"; fi
+	docker run --rm --add-host=host.docker.internal:host-gateway -v "$(CURDIR):/work" -w /work \
+		-e API_URL=http://host.docker.internal:3000 -e VUS=$(VUS) grafana/k6:1.8.3 run \
+		$$(curl -sf http://localhost:8086/ping >/dev/null && echo --out influxdb=http://host.docker.internal:8086/k6) \
+		perf/charge.js
+
+# Jeton Grafana Cloud k6 : lu dans perf/.env (ignoré par Git, modèle perf/.env.example) ou dans l'environnement.
+K6_ENV_FILE := $(if $(wildcard perf/.env),--env-file perf/.env,)
+
+charge-cloud: ## Test de charge local, résultats envoyés à Grafana Cloud k6 (jeton dans perf/.env)
+	@if [ -z "$$K6_CLOUD_TOKEN" ] && ! grep -qE '^K6_CLOUD_TOKEN=.+' perf/.env 2>/dev/null; then \
+		echo "Jeton manquant : cp perf/.env.example perf/.env, puis renseignez K6_CLOUD_TOKEN"; exit 1; fi
+	@mkdir -p perf/resultats
+	docker run --rm --add-host=host.docker.internal:host-gateway -v "$(CURDIR):/work" -w /work \
+		$(K6_ENV_FILE) -e API_URL=http://host.docker.internal:3000 -e VUS=$(VUS) \
+		$(if $(K6_CLOUD_TOKEN),-e K6_CLOUD_TOKEN,) grafana/k6:1.8.3 run --out cloud perf/charge.js
+
+grafana: ## Démarre Grafana + InfluxDB pour suivre les tests de charge (http://localhost:3001)
+	$(COMPOSE_CHARGE) up -d
+	@for i in $$(seq 1 60); do curl -sf http://localhost:3001/api/health >/dev/null && break; sleep 1; done
+	@echo "Grafana : http://localhost:3001 (tableau « Test de charge Coord Events »). Lancez ensuite : make charge"
+
+grafana-stop: ## Arrête Grafana et InfluxDB (les mesures sont conservées)
+	$(COMPOSE_CHARGE) down
 
 lint: ## Vérifie le code du back (ESLint) et le contrat d'API (Spectral)
 	@test -d backend/node_modules || (cd backend && npm install)
