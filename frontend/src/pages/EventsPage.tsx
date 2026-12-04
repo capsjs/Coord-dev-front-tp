@@ -16,6 +16,7 @@ export function EventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [draftFilters, setDraftFilters] =
     useState<EventFiltersValues>(EMPTY_EVENT_FILTERS);
@@ -37,6 +38,7 @@ export function EventsPage() {
       try {
         setLoading(true);
         setError(null);
+        setLoadFailed(false);
 
         const data = hasActiveEventFilters(appliedFilters)
           ? await getEvents(appliedFilters)
@@ -47,6 +49,8 @@ export function EventsPage() {
         }
       } catch (err) {
         if (!cancelled) {
+          setEvents([]);
+          setLoadFailed(true);
           setError(
             err instanceof Error
               ? err.message
@@ -80,17 +84,20 @@ export function EventsPage() {
       nextFilters.dateTo &&
       nextFilters.dateFrom > nextFilters.dateTo
     ) {
+      setLoadFailed(true);
       setError(
         "La date « À partir du » ne peut pas être postérieure à la date « Jusqu'au ».",
       );
       return;
     }
 
+    setLoadFailed(false);
     setError(null);
     setAppliedFilters(nextFilters);
   }
 
   function handleResetFilters() {
+    setLoadFailed(false);
     setError(null);
     setDraftFilters(EMPTY_EVENT_FILTERS);
     setAppliedFilters(EMPTY_EVENT_FILTERS);
@@ -172,7 +179,7 @@ export function EventsPage() {
 
       {loading ? (
         <p>Chargement des événements...</p>
-      ) : events.length === 0 && !error ? (
+      ) : loadFailed ? null : events.length === 0 ? (
         <p>
           {hasAppliedFilters
             ? "Aucun événement ne correspond à cette recherche."

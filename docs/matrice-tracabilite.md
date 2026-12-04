@@ -6,14 +6,14 @@
 
 Version courante du contrat d'API : **1.4.0**
 
-**61 exigences** · **190 tests reliés** (76 back, 58 front, 56 scénarios Gherkin)
+**61 exigences** · **194 tests reliés** (76 back, 62 front, 56 scénarios Gherkin)
 
 ## Synthèse de couverture
 
 | Statut | Nombre |
 |---|---:|
-| Testé (back + front) | 23 |
-| Testé (back) | 31 |
+| Testé (back + front) | 28 |
+| Testé (back) | 26 |
 | Testé (front) | 6 |
 | Aucun test | 1 |
 
@@ -127,11 +127,11 @@ La valeur « à renseigner » signifie qu'aucune PR n'est encore documentée pou
 
 | Exigence | Critère | Story Jira | Couche | Tests | Commit / PR | Version | Statut |
 |---|---|---|---|---|---|---|---|
-| **F11.1** | Un mot-clé filtre la liste sur le titre ou la description. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › cherche une sous-chaîne dans le titre ou la description, avec un caractère % littéral | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
-| **F11.2** | La liste peut être filtrée par date de début et par date de fin, toutes deux inclusives. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
-| **F11.3** | Le lieu peut être filtré par correspondance partielle. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
-| **F11.4** | Les filtres se combinent et l'API renvoie un tableau vide si aucun événement ne correspond. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
-| **F11.5** | Une date invalide ou des bornes inversées renvoient une erreur 400. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › rejette une date impossible, un format non prévu et des bornes inversées | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
+| **F11.1** | Un mot-clé filtre la liste sur le titre ou la description. | SCRUM-95 | back+front | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › cherche une sous-chaîne dans le titre ou la description, avec un caractère % littéral<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › filtre les événements par mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back + front) |
+| **F11.2** | La liste peut être filtrée par date de début et par date de fin, toutes deux inclusives. | SCRUM-95 | back+front | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › combine les filtres mot-clé, lieu et plage de dates | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back + front) |
+| **F11.3** | Le lieu peut être filtré par correspondance partielle. | SCRUM-95 | back+front | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › combine les filtres mot-clé, lieu et plage de dates | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back + front) |
+| **F11.4** | Les filtres se combinent et l'API renvoie un tableau vide si aucun événement ne correspond. | SCRUM-95 | back+front | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › combine les filtres mot-clé, lieu et plage de dates<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › affiche un message dédié quand aucun événement ne correspond aux filtres | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back + front) |
+| **F11.5** | Une date invalide ou des bornes inversées renvoient une erreur 400. | SCRUM-95 | back+front | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › rejette une date impossible, un format non prévu et des bornes inversées<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › refuse une plage de dates incohérente sans appeler l'API | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back + front) |
 
 ## F12 : Consulter les événements du calendrier (— (à renseigner))
 

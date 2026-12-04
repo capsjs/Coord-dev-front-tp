@@ -409,31 +409,31 @@
     {
       "id": "F11.1",
       "critere": "Un mot-clé filtre la liste sur le titre ou la description.",
-      "couche": "back",
+      "couche": "back+front",
       "statut": "livre"
     },
     {
       "id": "F11.2",
       "critere": "La liste peut être filtrée par date de début et par date de fin, toutes deux inclusives.",
-      "couche": "back",
+      "couche": "back+front",
       "statut": "livre"
     },
     {
       "id": "F11.3",
       "critere": "Le lieu peut être filtré par correspondance partielle.",
-      "couche": "back",
+      "couche": "back+front",
       "statut": "livre"
     },
     {
       "id": "F11.4",
       "critere": "Les filtres se combinent et l'API renvoie un tableau vide si aucun événement ne correspond.",
-      "couche": "back",
+      "couche": "back+front",
       "statut": "livre"
     },
     {
       "id": "F11.5",
       "critere": "Une date invalide ou des bornes inversées renvoient une erreur 400.",
-      "couche": "back",
+      "couche": "back+front",
       "statut": "livre"
     },
     {
