@@ -43,6 +43,7 @@ Une action sans ressource à renvoyer répond aussi `204` (ex. `PUT /api/auth/me
 | Champs optionnels : une valeur par défaut documentée dans le contrat (`default`) plutôt que `null` | `"description": ""`, `"price": 0` |
 | Pas de conversion implicite : un nombre est envoyé comme nombre | `"price": 10` (pas `"10"`) |
 | Ne jamais renvoyer de donnée sensible | jamais `password` ni `passwordHash` |
+| Champs texte affichés : pas de balise HTML, `pattern: '^[^<>]*$'` dans le contrat | `"title": "<script>…"` → `400` |
 
 ## 4. Codes d'erreur
 

@@ -32,13 +32,19 @@ export function errorHandler(err, req, res, _next) {
   res.status(500).json({ error: 'Erreur interne du serveur' });
 }
 
+/** Motif du contrat (openapi.yaml) qui interdit les balises HTML dans les champs texte affichés (SCRUM-101). */
+const SANS_HTML = '^[^<>]*$';
+
 /** « request/body/date must match format "date-time" » → « Champ « date » invalide : doit respecter le format date-time ». */
 function contractErrorMessage(err) {
   const [first] = err.errors;
   if (!first) return err.message;
   const field = (first.path ?? '').split('/').filter(Boolean).filter((p) => !['request', 'body', 'query', 'params'].includes(p)).join('.');
-  const detail = first.errorCode?.startsWith('format')
-    ? `doit respecter le format ${first.message.match(/"(.+)"/)?.[1] ?? ''}`.trim()
-    : first.message;
+  let detail = first.message;
+  if (first.errorCode?.startsWith('format')) {
+    detail = `doit respecter le format ${first.message.match(/"(.+)"/)?.[1] ?? ''}`.trim();
+  } else if (first.errorCode?.startsWith('pattern') && first.message.includes(SANS_HTML)) {
+    detail = 'ne doit pas contenir les caractères < ou > (balises HTML interdites)';
+  }
   return field ? `Champ « ${field} » invalide : ${detail}` : detail;
 }

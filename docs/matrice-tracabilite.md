@@ -4,7 +4,7 @@
 > Sources : [`exigences.json`](exigences.json) (stories et PR), tests backend et frontend, scénarios Gherkin (`e2e/features`).
 > Ne pas modifier à la main : la CI vérifie qu’il est à jour.
 
-Version courante du contrat d'API : **1.4.0**
+Version courante du contrat d'API : **2.0.0**
 
 **48 exigences** · **181 tests reliés** (67 back, 58 front, 56 scénarios Gherkin)
 

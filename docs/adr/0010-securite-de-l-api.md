@@ -2,7 +2,7 @@
 
 - **Statut** : Proposé
 - **Date** : 2026-11-25
-- **Tickets** : SCRUM-85
+- **Tickets** : SCRUM-85, SCRUM-101
 
 ## Contexte
 
@@ -16,6 +16,7 @@ L'API gère des mots de passe, des rôles et des données modifiables par leurs 
 | **Jetons** | JWT de 7 jours, utilisateur relu en base à chaque requête ([ADR-0004](0004-authentification-jwt.md)). 401 réservé aux problèmes de session ([guide de style](../guide-style-api.md)). Droits vérifiés uniquement côté back ([ADR-0005](0005-roles-et-autorisations.md)) |
 | **CORS** | Liste blanche d'origines (`CORS_ORIGIN`), jamais `*` ; pas de cookie, donc pas de risque CSRF |
 | **Entrées** | Requêtes validées par le contrat OpenAPI, règles métier dans `validation.js`, SQL toujours paramétré, corps limité à 100 Ko. Les erreurs inattendues n'exposent aucun détail interne |
+| **Balises HTML (XSS)** | Défense en profondeur : les champs texte affichés (`name`, `title`, `description`, `location`) refusent `<` et `>` dès le contrat (`pattern: '^[^<>]*$'`, 400), donc aucune balise n'est stockée en base ; à l'affichage, React échappe le texte (aucun `dangerouslySetInnerHTML`). Contrat passé en 2.0.0 (rupture assumée) |
 | **Secrets** | Variables d'environnement uniquement (`.env` ignoré par Git) ; jamais dans le code, les commits ou un workflow (*GitHub Secrets*) |
 
 Avant toute mise en ligne : changer `JWT_SECRET`, `ADMIN_PASSWORD` et les mots de passe MySQL, passer `SEED_DEMO` et `VALIDATE_RESPONSES` à `false`, restreindre `CORS_ORIGIN` et servir l'API en HTTPS.
