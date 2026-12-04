@@ -227,7 +227,7 @@ describe("Recherche et filtres (GET /api/events)", () => {
     return res.body.map((event) => event.id);
   }
 
-  it("cherche une sous-chaîne dans le titre ou la description, avec un caractère % littéral", async () => {
+  it("cherche une sous-chaîne dans le titre ou la description, avec un caractère % littéral [F11.1]", async () => {
     assert.deepEqual(await search({ q: ` ETE ${keyword} ` }), [
       titleMatch,
       descriptionMatch,
@@ -236,7 +236,7 @@ describe("Recherche et filtres (GET /api/events)", () => {
     assert.deepEqual(await search({ q: `${keyword} à 100 %` }), [titleMatch]);
   });
 
-  it("inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé", async () => {
+  it("inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé [F11.2] [F11.3] [F11.4]", async () => {
     assert.deepEqual(await search({ q: keyword, dateFrom: day, dateTo: day }), [
       titleMatch,
       descriptionMatch,
@@ -260,7 +260,7 @@ describe("Recherche et filtres (GET /api/events)", () => {
     assert.deepEqual(await search({ q: keyword, location: "Bordeaux" }), []);
   });
 
-  it("rejette une date impossible, un format non prévu et des bornes inversées", async () => {
+  it("rejette une date impossible, un format non prévu et des bornes inversées [F11.5]", async () => {
     for (const filters of [
       { dateFrom: "2027-02-30" },
       { dateTo: "11/12/2027" },
