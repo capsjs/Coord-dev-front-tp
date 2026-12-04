@@ -460,7 +460,30 @@
       "couche": "back",
       "statut": "livre"
     },
-
+    {
+      "id": "F13",
+      "jira": "— (à renseigner)",
+      "titre": "Exporter les participants en CSV",
+      "prs": []
+    },
+    {
+      "id": "F13.1",
+      "critere": "L’API télécharge un CSV UTF-8 contenant le nom et l’e-mail des seuls inscrits à l’événement, avec des cellules correctement échappées.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F13.2",
+      "critere": "Si personne n’est inscrit, le CSV contient uniquement les en-têtes.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F13.3",
+      "critere": "Seuls l’organisateur de l’événement et les administrateurs peuvent télécharger le CSV.",
+      "couche": "back",
+      "statut": "livre"
+    },
     {
       "id": "CT.1",
       "critere": "Toute requête non conforme à openapi.yaml est refusée (400) avec un message clair.",

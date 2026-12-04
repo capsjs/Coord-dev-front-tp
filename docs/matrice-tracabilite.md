@@ -6,15 +6,16 @@
 
 Version courante du contrat d'API : **1.4.0**
 
-**57 exigences** · **187 tests reliés** (73 back, 58 front, 56 scénarios Gherkin)
+**61 exigences** · **190 tests reliés** (76 back, 58 front, 56 scénarios Gherkin)
 
 ## Synthèse de couverture
 
 | Statut | Nombre |
 |---|---:|
 | Testé (back + front) | 23 |
-| Testé (back) | 28 |
+| Testé (back) | 31 |
 | Testé (front) | 6 |
+| Aucun test | 1 |
 
 La colonne **Version** désigne la version du contrat API ayant livré l’exigence côté backend.
 Un critère `back+front` nécessite au moins un test lié dans chaque couche.
