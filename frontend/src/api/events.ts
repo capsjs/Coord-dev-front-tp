@@ -1,10 +1,26 @@
 import { apiFetch } from "./client";
 import type { Event } from "../types/event";
+import type { EventFilters } from "../types/eventFilters";
 import type { EventFormData } from "../types/eventFormData";
 
-// Récupérer tous les événements
-export async function getEvents(): Promise<Event[]> {
-  return apiFetch<Event[]>("/events");
+// Récupérer tous les événements (avec filtres optionnels — F11)
+export async function getEvents(filters?: EventFilters): Promise<Event[]> {
+  const params = new URLSearchParams();
+
+  if (filters) {
+    const q = filters.q?.trim();
+    const location = filters.location?.trim();
+    const dateFrom = filters.dateFrom?.trim();
+    const dateTo = filters.dateTo?.trim();
+
+    if (q) params.set("q", q);
+    if (location) params.set("location", location);
+    if (dateFrom) params.set("dateFrom", dateFrom);
+    if (dateTo) params.set("dateTo", dateTo);
+  }
+
+  const query = params.toString();
+  return apiFetch<Event[]>(query ? `/events?${query}` : "/events");
 }
 
 // Récupérer un événement

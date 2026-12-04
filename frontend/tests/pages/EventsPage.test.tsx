@@ -182,3 +182,139 @@ describe("Suppression d'un événement", () => {
     }
   });
 });
+
+describe("Recherche et filtres des événements (F11)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockedUseAuth.mockReturnValue({
+      user: null,
+      loading: false,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+    });
+
+    mockedGetEvents.mockResolvedValue([mockEvent]);
+  });
+
+  it("filtre les événements par mot-clé", async () => {
+    renderPage();
+    await screen.findByText("Conférence React");
+
+    fireEvent.change(screen.getByLabelText("Mot-clé"), {
+      target: { value: "React" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Filtrer" }));
+
+    await waitFor(() => {
+      expect(mockedGetEvents).toHaveBeenLastCalledWith({
+        q: "React",
+        location: "",
+        dateFrom: "",
+        dateTo: "",
+      });
+    });
+  });
+
+  it("combine les filtres mot-clé, lieu et plage de dates", async () => {
+    renderPage();
+    await screen.findByText("Conférence React");
+
+    fireEvent.change(screen.getByLabelText("Mot-clé"), {
+      target: { value: "Conférence" },
+    });
+    fireEvent.change(screen.getByLabelText("Lieu"), {
+      target: { value: "Montpellier" },
+    });
+    fireEvent.change(screen.getByLabelText("À partir du"), {
+      target: { value: "2026-12-01" },
+    });
+    fireEvent.change(screen.getByLabelText("Jusqu'au"), {
+      target: { value: "2026-12-31" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Filtrer" }));
+
+    await waitFor(() => {
+      expect(mockedGetEvents).toHaveBeenLastCalledWith({
+        q: "Conférence",
+        location: "Montpellier",
+        dateFrom: "2026-12-01",
+        dateTo: "2026-12-31",
+      });
+    });
+  });
+
+  it("réinitialise les filtres et recharge tous les événements", async () => {
+    renderPage();
+    await screen.findByText("Conférence React");
+
+    const resetButton = screen.getByRole("button", { name: "Réinitialiser" });
+    expect(resetButton).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText("Lieu"), {
+      target: { value: "Lyon" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Filtrer" }));
+
+    await waitFor(() => {
+      expect(mockedGetEvents).toHaveBeenLastCalledWith({
+        q: "",
+        location: "Lyon",
+        dateFrom: "",
+        dateTo: "",
+      });
+    });
+
+    expect(resetButton).toBeEnabled();
+    fireEvent.click(resetButton);
+
+    await waitFor(() => {
+      expect(mockedGetEvents).toHaveBeenCalledTimes(3);
+      expect(mockedGetEvents).toHaveBeenLastCalledWith();
+    });
+
+    expect(screen.getByLabelText("Lieu")).toHaveValue("");
+    expect(resetButton).toBeDisabled();
+  });
+
+  it("affiche un message dédié quand aucun événement ne correspond aux filtres", async () => {
+    mockedGetEvents
+      .mockResolvedValueOnce([mockEvent])
+      .mockResolvedValueOnce([]);
+
+    renderPage();
+    await screen.findByText("Conférence React");
+
+    fireEvent.change(screen.getByLabelText("Mot-clé"), {
+      target: { value: "Inexistant" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Filtrer" }));
+
+    expect(
+      await screen.findByText(
+        "Aucun événement ne correspond à cette recherche.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("refuse une plage de dates incohérente sans appeler l'API", async () => {
+    renderPage();
+    await screen.findByText("Conférence React");
+
+    fireEvent.change(screen.getByLabelText("À partir du"), {
+      target: { value: "2026-12-20" },
+    });
+    fireEvent.change(screen.getByLabelText("Jusqu'au"), {
+      target: { value: "2026-12-10" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Filtrer" }));
+
+    expect(
+      screen.getByText(
+        "La date « À partir du » ne peut pas être postérieure à la date « Jusqu'au ».",
+      ),
+    ).toBeInTheDocument();
+    expect(mockedGetEvents).toHaveBeenCalledTimes(1);
+  });
+});

@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { getEvents, deleteEvent } from "../api/events";
 import { useAuth } from "../auth/useAuth";
+import { EventFiltersBar } from "../components/EventFiltersBar";
 import type { Event } from "../types/event";
+import {
+  EMPTY_EVENT_FILTERS,
+  hasActiveEventFilters,
+  type EventFiltersValues,
+} from "../types/eventFilters";
 import { usePageTitle } from "../hooks/usePageTitle";
 
 export function EventsPage() {
@@ -11,34 +17,84 @@ export function EventsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [draftFilters, setDraftFilters] =
+    useState<EventFiltersValues>(EMPTY_EVENT_FILTERS);
+  const [appliedFilters, setAppliedFilters] =
+    useState<EventFiltersValues>(EMPTY_EVENT_FILTERS);
 
   const { user } = useAuth();
   const navigate = useNavigate();
 
   // Seuls les organisateurs et administrateurs peuvent créer.
   const canCreate = user?.role === "organizer" || user?.role === "admin";
+  const hasAppliedFilters = hasActiveEventFilters(appliedFilters);
+  const canReset = hasActiveEventFilters(draftFilters) || hasAppliedFilters;
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadEvents() {
       try {
         setLoading(true);
         setError(null);
 
-        const data = await getEvents();
-        setEvents(data);
+        const data = hasActiveEventFilters(appliedFilters)
+          ? await getEvents(appliedFilters)
+          : await getEvents();
+
+        if (!cancelled) {
+          setEvents(data);
+        }
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Impossible de récupérer les événements.",
-        );
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Impossible de récupérer les événements.",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     loadEvents();
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [appliedFilters]);
+
+  function handleApplyFilters() {
+    const nextFilters: EventFiltersValues = {
+      q: draftFilters.q.trim(),
+      location: draftFilters.location.trim(),
+      dateFrom: draftFilters.dateFrom.trim(),
+      dateTo: draftFilters.dateTo.trim(),
+    };
+
+    if (
+      nextFilters.dateFrom &&
+      nextFilters.dateTo &&
+      nextFilters.dateFrom > nextFilters.dateTo
+    ) {
+      setError(
+        "La date « À partir du » ne peut pas être postérieure à la date « Jusqu'au ».",
+      );
+      return;
+    }
+
+    setError(null);
+    setAppliedFilters(nextFilters);
+  }
+
+  function handleResetFilters() {
+    setError(null);
+    setDraftFilters(EMPTY_EVENT_FILTERS);
+    setAppliedFilters(EMPTY_EVENT_FILTERS);
+  }
 
   async function handleDelete(id: number) {
     const confirmed = window.confirm(
@@ -84,10 +140,6 @@ export function EventsPage() {
     });
   }
 
-  if (loading) {
-    return <p>Chargement des événements...</p>;
-  }
-
   return (
     <section>
       <div className="events-header">
@@ -103,14 +155,29 @@ export function EventsPage() {
         )}
       </div>
 
+      <EventFiltersBar
+        filters={draftFilters}
+        canReset={canReset}
+        loading={loading}
+        onChange={setDraftFilters}
+        onSubmit={handleApplyFilters}
+        onReset={handleResetFilters}
+      />
+
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
 
-      {events.length === 0 && !error ? (
-        <p>Aucun événement pour le moment.</p>
+      {loading ? (
+        <p>Chargement des événements...</p>
+      ) : events.length === 0 && !error ? (
+        <p>
+          {hasAppliedFilters
+            ? "Aucun événement ne correspond à cette recherche."
+            : "Aucun événement pour le moment."}
+        </p>
       ) : (
         <div className="events-list">
           {events.map((event) => {
