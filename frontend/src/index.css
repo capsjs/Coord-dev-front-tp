@@ -474,6 +474,38 @@ textarea {
   margin-bottom: 0;
 }
 
+/* Barre de recherche et filtres (F11) */
+.main form.events-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.events-filters-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.events-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.events-filters-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
 /* Grille responsive */
 .events-list {
   display: grid;
@@ -543,6 +575,10 @@ textarea {
 
 /* Tablette */
 @media (max-width: 950px) {
+  .events-filters-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .events-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -550,6 +586,18 @@ textarea {
 
 /* Mobile */
 @media (max-width: 650px) {
+  .events-filters-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .events-filters-actions {
+    justify-content: stretch;
+  }
+
+  .events-filters-actions button {
+    flex: 1;
+  }
+
   .events-list {
     grid-template-columns: 1fr;
   }

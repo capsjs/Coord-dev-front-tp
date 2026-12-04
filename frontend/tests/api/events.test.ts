@@ -68,6 +68,35 @@ describe("API Events", () => {
     expect(result).toEqual([mockEvent]);
   });
 
+  it("envoie les paramètres de recherche et de filtres combinés dans l'URL", async () => {
+    mockedApiFetch.mockResolvedValue([mockEvent]);
+
+    const result = await getEvents({
+      q: "  React ",
+      location: "Montpellier",
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+    });
+
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      "/events?q=React&location=Montpellier&dateFrom=2026-12-01&dateTo=2026-12-31",
+    );
+    expect(result).toEqual([mockEvent]);
+  });
+
+  it("ignore les filtres vides ou composés uniquement d'espaces", async () => {
+    mockedApiFetch.mockResolvedValue([mockEvent]);
+
+    await getEvents({
+      q: "   ",
+      location: "",
+      dateFrom: "",
+      dateTo: undefined,
+    });
+
+    expect(mockedApiFetch).toHaveBeenCalledWith("/events");
+  });
+
   it("récupère un événement par son identifiant", async () => {
     mockedApiFetch.mockResolvedValue(mockEvent);
 
