@@ -52,6 +52,7 @@ describe('Inscription', () => {
       { name: 'A', email: unique(), password: 'motdepasse123' },
       { name: 'Alice', email: 'pas-un-email', password: 'motdepasse123' },
       { name: 'Alice', email: unique(), password: 'court' },
+      { name: '<script>alert(1)</script>', email: unique(), password: 'motdepasse123' },
       {},
     ];
     for (const body of cases) {
@@ -112,6 +113,7 @@ describe('Mon compte', () => {
     assert.equal(upd.body.email, newEmail);
 
     assert.equal((await api('PATCH', '/api/auth/me', { token, body: {} })).status, 400);
+    assert.equal((await api('PATCH', '/api/auth/me', { token, body: { name: '<i>Nom</i>' } })).status, 400);
     assert.equal((await api('PATCH', '/api/auth/me', { token, body: { email: ADMIN.email } })).status, 409);
   });
 

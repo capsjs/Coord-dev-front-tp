@@ -116,6 +116,21 @@ describe("Création d'un événement (POST /api/events)", () => {
       assert.ok(res.body.error);
     }
   });
+
+  it('refuse les balises HTML dans les champs texte (400, rien n\'est créé)', async () => {
+    const cases = [
+      validEvent({ title: '<script>alert(1)</script>' }),
+      validEvent({ description: 'Super soirée <img src=x onerror="alert(1)">' }),
+      validEvent({ location: 'Lyon</p>' }),
+    ];
+    for (const body of cases) {
+      const res = await api('POST', '/api/events', { token: organizer.token, body });
+      assert.equal(res.status, 400, `attendu 400 pour ${JSON.stringify(body)}`);
+      assert.match(res.body.error, /balises HTML interdites/);
+    }
+    const list = await api('GET', '/api/events');
+    assert.ok(!list.body.some((e) => /[<>]/.test(`${e.title}${e.description}${e.location}`)));
+  });
 });
 
 describe("Liste des événements à venir (GET /api/events)", () => {
@@ -437,16 +452,8 @@ describe("Modification d'un événement (PUT /api/events/:id)", () => {
 
   it("applique les mêmes règles de validation qu'à la création (400) [F02.2]", async () => {
     const event = await createOwned();
-    for (const body of [
-      without("title"),
-      validEvent({ date: inDays(-1) }),
-      validEvent({ price: -1 }),
-      validEvent({ currency: "eur" }),
-    ]) {
-      const res = await api("PUT", `/api/events/${event.id}`, {
-        token: owner.token,
-        body,
-      });
+    for (const body of [without('title'), validEvent({ date: inDays(-1) }), validEvent({ price: -1 }), validEvent({ currency: 'eur' }), validEvent({ title: '<b>Titre</b>' })]) {
+      const res = await api('PUT', `/api/events/${event.id}`, { token: owner.token, body });
       assert.equal(res.status, 400, `attendu 400 pour ${JSON.stringify(body)}`);
     }
   });
