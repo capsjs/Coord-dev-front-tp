@@ -155,6 +155,11 @@ describe("RegistrationAction", () => {
     });
 
     expect(screen.getByText("Cet événement est terminé.")).toBeInTheDocument();
+    // status (pas alert) : le message est déjà là au chargement, pas une erreur live
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Cet événement est déjà passé",
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByText("S'inscrire")).not.toBeInTheDocument();
   });
 
@@ -296,6 +301,38 @@ describe("RegistrationAction", () => {
       expect(
         screen.getByRole("button", { name: "S'inscrire" }),
       ).toBeEnabled();
+    });
+
+    it("[F06.5] garde le message API visible si l'événement passe pendant la requête", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      mockUser(participant);
+
+      const startsSoon = new Date(Date.now() + 5_000);
+      let rejectRegister!: (reason: unknown) => void;
+      mockedRegisterToEvent.mockImplementation(
+        () =>
+          new Promise((_, reject) => {
+            rejectRegister = reject;
+          }),
+      );
+
+      renderAction({ ...mockEvent, date: startsSoon.toISOString() });
+      await userEvent.click(
+        await screen.findByRole("button", { name: "S'inscrire" }),
+      );
+
+      // L'événement devient passé pendant l'appel API : le statut bascule sur "past"
+      vi.setSystemTime(startsSoon.getTime() + 1_000);
+      rejectRegister(new ApiError(400, "Cet événement est déjà passé"));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Cet événement est déjà passé",
+      );
+      expect(
+        screen.getByText("Cet événement est terminé."),
+      ).toBeInTheDocument();
+
+      vi.useRealTimers();
     });
 
     it("[F06.3] désactive le bouton pendant l'envoi", async () => {
