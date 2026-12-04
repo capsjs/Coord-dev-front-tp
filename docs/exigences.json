@@ -74,6 +74,12 @@
       "prs": [37]
     },
     {
+      "id": "F12",
+      "jira": "— (à renseigner)",
+      "titre": "Consulter les événements du calendrier",
+      "prs": []
+    },
+    {
       "id": "CT",
       "jira": "SCRUM-65 / SCRUM-75",
       "titre": "Respect du contrat d'API",
@@ -427,6 +433,30 @@
     {
       "id": "F11.5",
       "critere": "Une date invalide ou des bornes inversées renvoient une erreur 400.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F12.1",
+      "critere": "L’API renvoie les événements passés et à venir entre deux jours inclusifs, triés par date.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F12.2",
+      "critere": "Chaque événement du calendrier contient uniquement son identifiant, son titre et sa date et heure de début.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F12.3",
+      "critere": "Une période sans événement renvoie un tableau vide.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F12.4",
+      "critere": "Une borne absente ou invalide, ou des bornes inversées, renvoient une erreur 400.",
       "couche": "back",
       "statut": "livre"
     },

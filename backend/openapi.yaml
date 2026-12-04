@@ -414,6 +414,36 @@ paths:
         "403": { $ref: "#/components/responses/NotOwner" }
         "404": { $ref: "#/components/responses/EventNotFound" }
 
+  /api/events/calendar:
+    get:
+      tags: [Événements]
+      summary: Lister les événements du calendrier
+      description: |
+        Public. Renvoie les événements passés et à venir dans la période demandée,
+        triés par date croissante. Renvoie un tableau vide si la période ne contient aucun événement.
+      operationId: listCalendarEvents
+      parameters:
+        - name: dateFrom
+          in: query
+          required: true
+          description: Premier jour inclus (format AAAA-MM-JJ, UTC).
+          schema: { type: string, format: date }
+          example: "2027-04-01"
+        - name: dateTo
+          in: query
+          required: true
+          description: Dernier jour inclus (format AAAA-MM-JJ, UTC), égal ou postérieur à dateFrom.
+          schema: { type: string, format: date }
+          example: "2027-04-30"
+      responses:
+        "200":
+          description: Événements de la période demandée
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CalendarEvent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   # ---------------------------------------------------------------- Inscriptions
   /api/events/{id}/registrations:
     parameters:
@@ -553,6 +583,19 @@ components:
           example: { error: Événement introuvable }
 
   schemas:
+    CalendarEvent:
+      type: object
+      required: [id, title, date]
+      additionalProperties: false
+      properties:
+        id: { type: integer, minimum: 1 }
+        title: { type: string }
+        date:
+          type: string
+          format: date-time
+          description: Date et heure de début de l'événement en UTC.
+          example: "2027-04-12T18:30:00Z"
+
     Error:
       type: object
       required: [error]

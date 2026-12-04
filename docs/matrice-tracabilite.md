@@ -6,14 +6,14 @@
 
 Version courante du contrat d'API : **1.4.0**
 
-**53 exigences** · **184 tests reliés** (70 back, 58 front, 56 scénarios Gherkin)
+**57 exigences** · **187 tests reliés** (73 back, 58 front, 56 scénarios Gherkin)
 
 ## Synthèse de couverture
 
 | Statut | Nombre |
 |---|---:|
 | Testé (back + front) | 23 |
-| Testé (back) | 24 |
+| Testé (back) | 28 |
 | Testé (front) | 6 |
 
 La colonne **Version** désigne la version du contrat API ayant livré l’exigence côté backend.
@@ -131,6 +131,15 @@ La valeur « à renseigner » signifie qu'aucune PR n'est encore documentée pou
 | **F11.3** | Le lieu peut être filtré par correspondance partielle. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
 | **F11.4** | Les filtres se combinent et l'API renvoie un tableau vide si aucun événement ne correspond. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
 | **F11.5** | Une date invalide ou des bornes inversées renvoient une erreur 400. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › rejette une date impossible, un format non prévu et des bornes inversées | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
+
+## F12 : Consulter les événements du calendrier (— (à renseigner))
+
+| Exigence | Critère | Story Jira | Couche | Tests | Commit / PR | Version | Statut |
+|---|---|---|---|---|---|---|---|
+| **F12.1** | L’API renvoie les événements passés et à venir entre deux jours inclusifs, triés par date. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie les événements passés de la période, bornes incluses et triés | — (à renseigner) | — | Testé (back) |
+| **F12.2** | Chaque événement du calendrier contient uniquement son identifiant, son titre et sa date et heure de début. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie les événements passés de la période, bornes incluses et triés | — (à renseigner) | — | Testé (back) |
+| **F12.3** | Une période sans événement renvoie un tableau vide. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie un tableau vide si aucun événement ne correspond | — (à renseigner) | — | Testé (back) |
+| **F12.4** | Une borne absente ou invalide, ou des bornes inversées, renvoient une erreur 400. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › rejette une borne absente, invalide ou inversée | — (à renseigner) | — | Testé (back) |
 
 ## CT : Respect du contrat d'API (SCRUM-65 / SCRUM-75)
 

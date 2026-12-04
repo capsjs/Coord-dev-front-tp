@@ -6,6 +6,7 @@ import {
   listUpcomingEvents,
   toPublicEvent,
   updateEvent,
+  listCalendarEvents,
 } from "../events.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { requireEventManager } from "../middleware/eventAccess.js";
@@ -24,6 +25,7 @@ import {
   parseEventFilters,
   parseEventInput,
   requireId,
+  validateEventDateRange,
 } from "../validation.js";
 
 const router = Router();
@@ -32,6 +34,12 @@ const router = Router();
 router.get("/", async (req, res) => {
   const events = await listUpcomingEvents(parseEventFilters(req.query));
   res.json(events.map(toPublicEvent));
+});
+
+router.get("/calendar", async (req, res) => {
+  const { dateFrom, dateTo } = req.query;
+  validateEventDateRange(dateFrom, dateTo);
+  res.json(await listCalendarEvents(dateFrom, dateTo));
 });
 
 // F05 — Fiche publique d'un événement (y compris passé).
