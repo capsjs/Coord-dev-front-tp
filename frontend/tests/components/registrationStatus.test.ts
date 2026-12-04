@@ -42,6 +42,15 @@ describe("getRegistrationStatus", () => {
     expect(getRegistrationStatus(participant, pastEvent, true)).toBe("past");
   });
 
+  it("[F06.5] renvoie past si l'événement commence à l'instant (aligné sur le back)", () => {
+    const startingNow: Event = {
+      ...futureEvent,
+      date: new Date().toISOString(),
+    };
+
+    expect(getRegistrationStatus(participant, startingNow, false)).toBe("past");
+  });
+
   it("[F06.4] renvoie visitor si personne n'est connecté", () => {
     expect(getRegistrationStatus(null, futureEvent, false)).toBe("visitor");
   });
