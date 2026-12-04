@@ -1,5 +1,5 @@
-import { query, withTransaction } from './db.js';
-import { badRequest, notFound } from './errors.js';
+import { query, withTransaction } from "./db.js";
+import { badRequest, notFound } from "./errors.js";
 
 export const toPublicEvent = (e) => ({
   id: e.id,
@@ -10,7 +10,10 @@ export const toPublicEvent = (e) => ({
   price: Number(e.price), // DECIMAL est renvoyé en chaîne par mysql2
   currency: e.currency,
   capacity: e.capacity,
-  remainingSeats: e.capacity === null ? null : Math.max(0, e.capacity - Number(e.registration_count)),
+  remainingSeats:
+    e.capacity === null
+      ? null
+      : Math.max(0, e.capacity - Number(e.registration_count)),
   organizerId: e.organizer_id,
   organizer: { id: e.organizer_id, name: e.organizer_name },
   createdAt: e.created_at,
@@ -29,9 +32,45 @@ export async function findEventById(id) {
   return event ?? null;
 }
 
-/** Événements dont la date n'est pas encore passée, du plus proche au plus lointain. */
-export async function listUpcomingEvents() {
-  return query(`${SELECT_EVENTS} WHERE e.date > ? ORDER BY e.date ASC, e.id ASC`, [new Date()]);
+const containsPattern = (value) => `%${value.replace(/[=%_]/g, "=$&")}%`;
+
+/** Événements à venir, triés par date croissante. */
+export async function listUpcomingEvents({
+  keyword,
+  location,
+  dateFrom,
+  dateTo,
+} = {}) {
+  const conditions = ["e.date > ?"];
+  const values = [new Date()];
+
+  if (keyword) {
+    conditions.push(
+      "(e.title LIKE ? ESCAPE '=' OR e.description LIKE ? ESCAPE '=')",
+    );
+    const pattern = containsPattern(keyword);
+    values.push(pattern, pattern);
+  }
+
+  if (location) {
+    conditions.push("e.location LIKE ? ESCAPE '='");
+    values.push(containsPattern(location));
+  }
+
+  if (dateFrom) {
+    conditions.push("e.date >= ?");
+    values.push(`${dateFrom} 00:00:00`);
+  }
+
+  if (dateTo) {
+    conditions.push("e.date <= ?");
+    values.push(`${dateTo} 23:59:59`);
+  }
+
+  return query(
+    `${SELECT_EVENTS} WHERE ${conditions.join(" AND ")} ORDER BY e.date ASC, e.id ASC`,
+    values,
+  );
 }
 
 export async function listEventsRegisteredBy(userId) {
@@ -43,25 +82,45 @@ export async function listEventsRegisteredBy(userId) {
 
 export async function getEventOr404(id) {
   const event = await findEventById(id);
-  if (!event) throw notFound('Événement introuvable');
+  if (!event) throw notFound("Événement introuvable");
   return event;
 }
 
-export async function createEvent({ title, description, date, location, price, currency, capacity }, organizerId) {
+export async function createEvent(
+  { title, description, date, location, price, currency, capacity },
+  organizerId,
+) {
   const result = await query(
     `INSERT INTO events (title, description, date, location, price, currency, capacity, organizer_id)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [title, description, date, location, price, currency, capacity, organizerId],
+    [
+      title,
+      description,
+      date,
+      location,
+      price,
+      currency,
+      capacity,
+      organizerId,
+    ],
   );
   return getEventOr404(result.insertId);
 }
 
-export async function updateEvent(id, { title, description, date, location, price, currency, capacity }) {
+export async function updateEvent(
+  id,
+  { title, description, date, location, price, currency, capacity },
+) {
   await withTransaction(async (conn) => {
-    await conn.query('SELECT id FROM events WHERE id = ? FOR UPDATE', [id]);
-    const [[{ n }]] = await conn.query('SELECT COUNT(*) AS n FROM registrations WHERE event_id = ?', [id]);
+    await conn.query("SELECT id FROM events WHERE id = ? FOR UPDATE", [id]);
+    const [[{ n }]] = await conn.query(
+      "SELECT COUNT(*) AS n FROM registrations WHERE event_id = ?",
+      [id],
+    );
     if (capacity !== null && capacity < n) {
-      throw badRequest(`La capacité ne peut pas être inférieure au nombre d'inscrits actuel (${n})`);
+      throw badRequest(
+        `La capacité ne peut pas être inférieure au nombre d'inscrits actuel (${n})`,
+      );
     }
     await conn.query(
       `UPDATE events SET title = ?, description = ?, date = ?, location = ?, price = ?, currency = ?, capacity = ?
@@ -74,5 +133,5 @@ export async function updateEvent(id, { title, description, date, location, pric
 
 /** Les inscriptions liées sont supprimées par la base (clé étrangère ON DELETE CASCADE). */
 export async function deleteEvent(id) {
-  await query('DELETE FROM events WHERE id = ?', [id]);
+  await query("DELETE FROM events WHERE id = ?", [id]);
 }
