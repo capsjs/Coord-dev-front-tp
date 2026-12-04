@@ -6,15 +6,15 @@
 
 Version courante du contrat d'API : **2.0.0**
 
-**61 exigences** · **194 tests reliés** (76 back, 62 front, 56 scénarios Gherkin)
+**63 exigences** · **198 tests reliés** (76 back, 66 front, 56 scénarios Gherkin)
 
 ## Synthèse de couverture
 
 | Statut | Nombre |
 |---|---:|
-| Testé (back + front) | 28 |
-| Testé (back) | 26 |
-| Testé (front) | 6 |
+| Testé (back + front) | 31 |
+| Testé (back) | 23 |
+| Testé (front) | 8 |
 | Aucun test | 1 |
 
 La colonne **Version** désigne la version du contrat API ayant livré l’exigence côté backend.
@@ -133,14 +133,16 @@ La valeur « à renseigner » signifie qu'aucune PR n'est encore documentée pou
 | **F11.4** | Les filtres se combinent et l'API renvoie un tableau vide si aucun événement ne correspond. | SCRUM-95 | back+front | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › combine les filtres mot-clé, lieu et plage de dates<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › affiche un message dédié quand aucun événement ne correspond aux filtres | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back + front) |
 | **F11.5** | Une date invalide ou des bornes inversées renvoient une erreur 400. | SCRUM-95 | back+front | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › rejette une date impossible, un format non prévu et des bornes inversées<br>**Front** : `frontend/tests/pages/EventsPage.test.tsx` › Recherche et filtres des événements (F11) › refuse une plage de dates incohérente sans appeler l'API | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back + front) |
 
-## F12 : Consulter les événements du calendrier (— (à renseigner))
+## F12 : Consulter les événements du calendrier (SCRUM-33)
 
 | Exigence | Critère | Story Jira | Couche | Tests | Commit / PR | Version | Statut |
 |---|---|---|---|---|---|---|---|
-| **F12.1** | L’API renvoie les événements passés et à venir entre deux jours inclusifs, triés par date. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie les événements passés de la période, bornes incluses et triés | — (à renseigner) | — | Testé (back) |
-| **F12.2** | Chaque événement du calendrier contient uniquement son identifiant, son titre et sa date et heure de début. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie les événements passés de la période, bornes incluses et triés | — (à renseigner) | — | Testé (back) |
-| **F12.3** | Une période sans événement renvoie un tableau vide. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie un tableau vide si aucun événement ne correspond | — (à renseigner) | — | Testé (back) |
-| **F12.4** | Une borne absente ou invalide, ou des bornes inversées, renvoient une erreur 400. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › rejette une borne absente, invalide ou inversée | — (à renseigner) | — | Testé (back) |
+| **F12.1** | L’API renvoie les événements passés et à venir entre deux jours inclusifs, triés par date. | SCRUM-33 | back+front | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie les événements passés de la période, bornes incluses et triés<br>**Front** : `frontend/tests/components/EventsCalendar.test.tsx` › Calendrier mensuel des événements (F12) › charge le mois affiché et place chaque événement à sa date avec son titre et son heure | [#38](https://github.com/capsjs/Coord-dev-front-tp/pull/38) | — | Testé (back + front) |
+| **F12.2** | Chaque événement du calendrier contient uniquement son identifiant, son titre et sa date et heure de début. | SCRUM-33 | back+front | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie les événements passés de la période, bornes incluses et triés<br>**Front** : `frontend/tests/components/EventsCalendar.test.tsx` › Calendrier mensuel des événements (F12) › charge le mois affiché et place chaque événement à sa date avec son titre et son heure | [#38](https://github.com/capsjs/Coord-dev-front-tp/pull/38) | — | Testé (back + front) |
+| **F12.3** | Une période sans événement renvoie un tableau vide. | SCRUM-33 | back+front | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie un tableau vide si aucun événement ne correspond<br>**Front** : `frontend/tests/components/EventsCalendar.test.tsx` › Calendrier mensuel des événements (F12) › affiche un message dédié lorsqu'aucun événement n'est prévu sur le mois | [#38](https://github.com/capsjs/Coord-dev-front-tp/pull/38) | — | Testé (back + front) |
+| **F12.4** | Une borne absente ou invalide, ou des bornes inversées, renvoient une erreur 400. | SCRUM-33 | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › rejette une borne absente, invalide ou inversée | [#38](https://github.com/capsjs/Coord-dev-front-tp/pull/38) | — | Testé (back) |
+| **F12.5** | On peut passer au mois précédent ou suivant dans la vue calendrier mensuelle. | SCRUM-33 | front | **Front** : `frontend/tests/components/EventsCalendar.test.tsx` › Calendrier mensuel des événements (F12) › permet de naviguer vers le mois précédent et le mois suivant | [#38](https://github.com/capsjs/Coord-dev-front-tp/pull/38) | — | Testé (front) |
+| **F12.6** | Un clic sur un événement du calendrier ouvre sa fiche détaillée. | SCRUM-33 | front | **Front** : `frontend/tests/components/EventsCalendar.test.tsx` › Calendrier mensuel des événements (F12) › ouvre la fiche détaillée au clic sur un événement du calendrier | [#38](https://github.com/capsjs/Coord-dev-front-tp/pull/38) | — | Testé (front) |
 
 ## CT : Respect du contrat d'API (SCRUM-65 / SCRUM-75)
 

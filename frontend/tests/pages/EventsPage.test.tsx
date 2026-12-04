@@ -3,12 +3,13 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EventsPage } from "../../src/pages/EventsPage";
-import { getEvents, deleteEvent } from "../../src/api/events";
+import { getEvents, getCalendarEvents, deleteEvent } from "../../src/api/events";
 import { useAuth } from "../../src/auth/useAuth";
 import type { Event } from "../../src/types/event";
 
 vi.mock("../../src/api/events", () => ({
   getEvents: vi.fn(),
+  getCalendarEvents: vi.fn(),
   deleteEvent: vi.fn(),
 }));
 
@@ -17,6 +18,7 @@ vi.mock("../../src/auth/useAuth", () => ({
 }));
 
 const mockedGetEvents = vi.mocked(getEvents);
+const mockedGetCalendarEvents = vi.mocked(getCalendarEvents);
 const mockedDeleteEvent = vi.mocked(deleteEvent);
 const mockedUseAuth = vi.mocked(useAuth);
 
@@ -339,5 +341,58 @@ describe("Recherche et filtres des événements (F11)", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("Conférence React")).not.toBeInTheDocument();
     expect(mockedGetEvents).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Basculeur Liste / Calendrier (F12)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mockedUseAuth.mockReturnValue({
+      user: null,
+      loading: false,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+    });
+
+    mockedGetEvents.mockResolvedValue([mockEvent]);
+    mockedGetCalendarEvents.mockResolvedValue([
+      {
+        id: 1,
+        title: "Événement du calendrier",
+        date: new Date().toISOString(),
+      },
+    ]);
+  });
+
+  it("bascule entre la vue Liste et la vue Calendrier dans la page Événements", async () => {
+    renderPage();
+    await screen.findByText("Conférence React");
+
+    const listButton = screen.getByRole("button", { name: "Liste" });
+    const calendarButton = screen.getByRole("button", { name: "Calendrier" });
+
+    expect(listButton).toHaveAttribute("aria-pressed", "true");
+    expect(calendarButton).toHaveAttribute("aria-pressed", "false");
+    expect(mockedGetCalendarEvents).not.toHaveBeenCalled();
+
+    fireEvent.click(calendarButton);
+
+    expect(calendarButton).toHaveAttribute("aria-pressed", "true");
+    expect(listButton).toHaveAttribute("aria-pressed", "false");
+    expect(
+      await screen.findByText("Événement du calendrier"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("form", {
+        name: "Rechercher et filtrer les événements",
+      }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(listButton);
+
+    expect(listButton).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByText("Conférence React")).toBeInTheDocument();
   });
 });
