@@ -20,6 +20,7 @@ import {
   listEventRegistrations,
   toPublicEventRegistration,
   toPublicRegistration,
+  toEventRegistrationsCsv,
 } from "../registrations.js";
 import {
   parseEventFilters,
@@ -76,6 +77,21 @@ router.get("/:id/registrations", requireAuth, async (req, res) => {
   assertCanViewRegistrations(req.user, event);
   const registrations = await listEventRegistrations(event.id);
   res.json(registrations.map(toPublicEventRegistration));
+});
+
+router.get("/:id/registrations/export", requireAuth, async (req, res) => {
+  const event = await getEventOr404(requireId(req.params.id));
+  assertCanViewRegistrations(req.user, event);
+  const registrations = await listEventRegistrations(event.id);
+
+  res
+    .set("Cache-Control", "private, no-store")
+    .set(
+      "Content-Disposition",
+      `attachment; filename="participants-${event.id}.csv"`,
+    )
+    .type("text/csv")
+    .send(toEventRegistrationsCsv(registrations));
 });
 
 router.post("/:id/registrations", requireAuth, async (req, res) => {

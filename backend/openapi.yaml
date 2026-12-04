@@ -216,6 +216,36 @@ paths:
                 items: { $ref: "#/components/schemas/Event" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
+  /api/events/{id}/registrations/export:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Inscriptions]
+      summary: Exporter les participants d’un événement en CSV
+      description: |
+        Réservé à l’organisateur de l’événement ou à un admin.
+        Le CSV UTF-8 contient les colonnes nom et email, dans l’ordre des inscriptions.
+        Sans inscription, le fichier contient uniquement ses en-têtes.
+      operationId: exportEventRegistrations
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Liste des participants au format CSV
+          headers:
+            Content-Disposition:
+              description: Pièce jointe nommée participants-{id}.csv.
+              schema: { type: string }
+          content:
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Ni organisateur de l’événement, ni admin
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/EventNotFound" }
   # ---------------------------------------------------------------- Admin
   /api/admin/users:
     get:
