@@ -72,6 +72,9 @@ Tapez `make` seul pour afficher la liste.
 | `make test`    | Lance les tests du back (l'API doit tourner)                   |
 | `make coverage` | Tests + mesure de la couverture du back (rapport HTML dans `backend/coverage/report/`) |
 | `make bdd`     | Scénarios Gherkin, niveau API et interface (l'API doit tourner) ; `make bdd-api` pour l'API seule |
+| `make charge`  | Test de charge k6 (l'API doit tourner) ; `make charge VUS=300` pour un test de stress |
+| `make grafana` | Grafana + InfluxDB pour suivre les tests de charge en courbes (http://localhost:3001) ; `make grafana-stop` pour l'arrêter |
+| `make charge-cloud` | Même test, résultats partagés avec l'équipe sur Grafana Cloud k6 (jeton dans `perf/.env`, modèle `perf/.env.example`) |
 | `make lint`    | Vérifie le code du back (ESLint) et le contrat d'API (Spectral) |
 | `make db`      | Ouvre la console MySQL                                         |
 | `make shell`   | Ouvre un shell dans le conteneur de l'API                      |
@@ -104,6 +107,7 @@ Le hook pre-commit (`make hooks`) fait une partie de ces vérifications avant m�
 | [`docs/adr/`](docs/adr/README.md) | Décisions d'architecture et leurs raisons |
 | [`docs/plan-de-test.md`](docs/plan-de-test.md) | Stratégie de test : pyramide, outils, responsabilités |
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Ce qui doit être vrai pour qu'une story soit terminée |
+| [`docs/rapport-charge.md`](docs/rapport-charge.md) | Test de charge : scénario, résultats, optimisations possibles |
 | [`docs/matrice-tracabilite.md`](docs/matrice-tracabilite.md) | Quel test vérifie quel critère d'acceptation |
 
 ## Structure

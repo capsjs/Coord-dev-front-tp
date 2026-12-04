@@ -1,78 +1,509 @@
 {
   "_comment": "Exigences du MVP = critères d'acceptation des user stories Jira. Un test les cite par leur id entre crochets dans son titre, ex. it('… [F01.3]'). Matrice générée : cd backend && npm run matrix. couche : back | front | back+front. statut : livre | sprint3. version : version de l'API qui a livré l'exigence côté back. prs : numéros de PR GitHub associées à la story (sans garantir que chaque PR modifie chaque critère).",
   "stories": [
-    { "id": "F08a", "jira": "SCRUM-14", "titre": "Créer un compte et se connecter", "prs": [] },
-    { "id": "F01", "jira": "SCRUM-15", "titre": "Créer un événement", "prs": [4, 5] },
-    { "id": "F02", "jira": "SCRUM-16", "titre": "Modifier un événement", "prs": [4, 11] },
-    { "id": "F03", "jira": "SCRUM-17", "titre": "Supprimer un événement", "prs": [4, 11] },
-    { "id": "F04", "jira": "SCRUM-18", "titre": "Consulter la liste des événements", "prs": [4, 9] },
-    { "id": "F05", "jira": "SCRUM-19", "titre": "Consulter les détails d'un événement", "prs": [4, 9] },
-    { "id": "F08b", "jira": "SCRUM-20", "titre": "Protéger les accès selon le rôle", "prs": [10, 21] },
-    { "id": "F06", "jira": "SCRUM-21", "titre": "S'inscrire à un événement", "prs": [] },
-    { "id": "F07", "jira": "SCRUM-22", "titre": "Se désinscrire d'un événement", "prs": [] },
-    { "id": "F09", "jira": "SCRUM-30", "titre": "Consulter la liste des participants", "prs": [31] },
-    { "id": "F10", "jira": "SCRUM-31", "titre": "Limiter le nombre de participants", "prs": [] },
-    { "id": "CT", "jira": "SCRUM-65 / SCRUM-75", "titre": "Respect du contrat d'API", "prs": [3, 8] }
+    {
+      "id": "F08a",
+      "jira": "SCRUM-14",
+      "titre": "Créer un compte et se connecter",
+      "prs": []
+    },
+    {
+      "id": "F01",
+      "jira": "SCRUM-15",
+      "titre": "Créer un événement",
+      "prs": [4, 5]
+    },
+    {
+      "id": "F02",
+      "jira": "SCRUM-16",
+      "titre": "Modifier un événement",
+      "prs": [4, 11]
+    },
+    {
+      "id": "F03",
+      "jira": "SCRUM-17",
+      "titre": "Supprimer un événement",
+      "prs": [4, 11]
+    },
+    {
+      "id": "F04",
+      "jira": "SCRUM-18",
+      "titre": "Consulter la liste des événements",
+      "prs": [4, 9]
+    },
+    {
+      "id": "F05",
+      "jira": "SCRUM-19",
+      "titre": "Consulter les détails d'un événement",
+      "prs": [4, 9]
+    },
+    {
+      "id": "F08b",
+      "jira": "SCRUM-20",
+      "titre": "Protéger les accès selon le rôle",
+      "prs": [10, 21]
+    },
+    {
+      "id": "F06",
+      "jira": "SCRUM-21",
+      "titre": "S'inscrire à un événement",
+      "prs": []
+    },
+    {
+      "id": "F07",
+      "jira": "SCRUM-22",
+      "titre": "Se désinscrire d'un événement",
+      "prs": []
+    },
+    {
+      "id": "F09",
+      "jira": "SCRUM-30",
+      "titre": "Consulter la liste des participants",
+      "prs": [31]
+    },
+    {
+      "id": "F10",
+      "jira": "SCRUM-31",
+      "titre": "Limiter le nombre de participants",
+      "prs": []
+    },
+    {
+      "id": "F11",
+      "jira": "SCRUM-95",
+      "titre": "Rechercher et filtrer les événements à venir",
+      "prs": [37]
+    },
+    {
+      "id": "F12",
+      "jira": "— (à renseigner)",
+      "titre": "Consulter les événements du calendrier",
+      "prs": []
+    },
+    {
+      "id": "CT",
+      "jira": "SCRUM-65 / SCRUM-75",
+      "titre": "Respect du contrat d'API",
+      "prs": [3, 8]
+    }
   ],
   "exigences": [
-    { "id": "F08a.1", "critere": "L'inscription demande un e-mail et un mot de passe (validés).", "couche": "back+front", "statut": "livre", "version": "1.0.0" },
-    { "id": "F08a.2", "critere": "Un e-mail déjà utilisé est refusé avec un message clair.", "couche": "back", "statut": "livre", "version": "1.0.0" },
-    { "id": "F08a.3", "critere": "Le mot de passe est stocké haché, jamais en clair.", "couche": "back", "statut": "livre", "version": "1.0.0" },
-    { "id": "F08a.4", "critere": "Avec des identifiants valides, l'utilisateur est connecté (puis redirigé vers la liste).", "couche": "back+front", "statut": "livre", "version": "1.0.0" },
-    { "id": "F08a.5", "critere": "Avec des identifiants invalides, un message d'erreur générique est renvoyé.", "couche": "back", "statut": "livre", "version": "1.0.0" },
-    { "id": "F08a.6", "critere": "L'utilisateur peut se déconnecter.", "couche": "front", "statut": "livre" },
+    {
+      "id": "F08a.1",
+      "critere": "L'inscription demande un e-mail et un mot de passe (validés).",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F08a.2",
+      "critere": "Un e-mail déjà utilisé est refusé avec un message clair.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F08a.3",
+      "critere": "Le mot de passe est stocké haché, jamais en clair.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F08a.4",
+      "critere": "Avec des identifiants valides, l'utilisateur est connecté (puis redirigé vers la liste).",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F08a.5",
+      "critere": "Avec des identifiants invalides, un message d'erreur générique est renvoyé.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F08a.6",
+      "critere": "L'utilisateur peut se déconnecter.",
+      "couche": "front",
+      "statut": "livre"
+    },
 
-    { "id": "F01.1", "critere": "Un événement contient titre, description, date et heure, lieu.", "couche": "back+front", "statut": "livre", "version": "1.0.0" },
-    { "id": "F01.2", "critere": "Titre, date et lieu sont obligatoires ; un message indique le champ manquant.", "couche": "back+front", "statut": "livre", "version": "1.0.0" },
-    { "id": "F01.3", "critere": "Une date passée est refusée.", "couche": "back", "statut": "livre", "version": "1.0.0" },
-    { "id": "F01.4", "critere": "L'événement créé est associé à l'organisateur connecté.", "couche": "back", "statut": "livre", "version": "1.0.0" },
-    { "id": "F01.5", "critere": "Après création, une confirmation s'affiche et l'événement apparaît dans la liste.", "couche": "back+front", "statut": "livre", "version": "1.1.0" },
+    {
+      "id": "F01.1",
+      "critere": "Un événement contient titre, description, date et heure, lieu.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F01.2",
+      "critere": "Titre, date et lieu sont obligatoires ; un message indique le champ manquant.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F01.3",
+      "critere": "Une date passée est refusée.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F01.4",
+      "critere": "L'événement créé est associé à l'organisateur connecté.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.0.0"
+    },
+    {
+      "id": "F01.5",
+      "critere": "Après création, une confirmation s'affiche et l'événement apparaît dans la liste.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
 
-    { "id": "F02.1", "critere": "Le formulaire de modification est pré-rempli avec les informations actuelles.", "couche": "back+front", "statut": "livre", "version": "1.1.0" },
-    { "id": "F02.2", "critere": "Les mêmes règles de validation qu'à la création s'appliquent.", "couche": "back", "statut": "livre", "version": "1.1.0" },
-    { "id": "F02.3", "critere": "Seul l'organisateur de l'événement (ou un admin) peut enregistrer une modification.", "couche": "back+front", "statut": "livre", "version": "1.1.0" },
-    { "id": "F02.4", "critere": "Les modifications sont visibles immédiatement dans la liste et sur la fiche.", "couche": "back", "statut": "livre", "version": "1.1.0" },
+    {
+      "id": "F02.1",
+      "critere": "Le formulaire de modification est pré-rempli avec les informations actuelles.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F02.2",
+      "critere": "Les mêmes règles de validation qu'à la création s'appliquent.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F02.3",
+      "critere": "Seul l'organisateur de l'événement (ou un admin) peut enregistrer une modification.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F02.4",
+      "critere": "Les modifications sont visibles immédiatement dans la liste et sur la fiche.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
 
-    { "id": "F03.1", "critere": "Une confirmation est demandée avant la suppression.", "couche": "front", "statut": "livre" },
-    { "id": "F03.2", "critere": "Seul l'organisateur de l'événement (ou un admin) peut le supprimer.", "couche": "back", "statut": "livre", "version": "1.1.0" },
-    { "id": "F03.3", "critere": "L'événement supprimé n'apparaît plus dans la liste ; sa fiche renvoie « introuvable ».", "couche": "back", "statut": "livre", "version": "1.1.0" },
-    { "id": "F03.4", "critere": "Les inscriptions liées à l'événement sont supprimées aussi.", "couche": "back", "statut": "livre", "version": "1.2.0" },
+    {
+      "id": "F03.1",
+      "critere": "Une confirmation est demandée avant la suppression.",
+      "couche": "front",
+      "statut": "livre"
+    },
+    {
+      "id": "F03.2",
+      "critere": "Seul l'organisateur de l'événement (ou un admin) peut le supprimer.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F03.3",
+      "critere": "L'événement supprimé n'apparaît plus dans la liste ; sa fiche renvoie « introuvable ».",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F03.4",
+      "critere": "Les inscriptions liées à l'événement sont supprimées aussi.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.2.0"
+    },
 
-    { "id": "F04.1", "critere": "La liste affiche les événements à venir, triés par date croissante.", "couche": "back", "statut": "livre", "version": "1.1.0" },
-    { "id": "F04.2", "critere": "Chaque événement montre au minimum son titre, sa date et son lieu.", "couche": "back+front", "statut": "livre", "version": "1.1.0" },
-    { "id": "F04.3", "critere": "Si aucun événement n'est prévu, un message l'indique.", "couche": "front", "statut": "livre" },
-    { "id": "F04.4", "critere": "Un clic sur un événement ouvre sa fiche détaillée.", "couche": "front", "statut": "livre" },
+    {
+      "id": "F04.1",
+      "critere": "La liste affiche les événements à venir, triés par date croissante.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F04.2",
+      "critere": "Chaque événement montre au minimum son titre, sa date et son lieu.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F04.3",
+      "critere": "Si aucun événement n'est prévu, un message l'indique.",
+      "couche": "front",
+      "statut": "livre"
+    },
+    {
+      "id": "F04.4",
+      "critere": "Un clic sur un événement ouvre sa fiche détaillée.",
+      "couche": "front",
+      "statut": "livre"
+    },
 
-    { "id": "F05.1", "critere": "La fiche affiche titre, description, date et heure, lieu et organisateur.", "couche": "back+front", "statut": "livre", "version": "1.1.0" },
-    { "id": "F05.2", "critere": "Un utilisateur connecté voit « S'inscrire » ou « Se désinscrire » selon qu'il est inscrit.", "couche": "back+front", "statut": "livre", "version": "1.2.0" },
-    { "id": "F05.3", "critere": "Un événement inexistant affiche une page « introuvable ».", "couche": "back+front", "statut": "livre", "version": "1.1.0" },
+    {
+      "id": "F05.1",
+      "critere": "La fiche affiche titre, description, date et heure, lieu et organisateur.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F05.2",
+      "critere": "Un utilisateur connecté voit « S'inscrire » ou « Se désinscrire » selon qu'il est inscrit.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.2.0"
+    },
+    {
+      "id": "F05.3",
+      "critere": "Un événement inexistant affiche une page « introuvable ».",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
 
-    { "id": "F08b.1", "critere": "Une action réservée sans être connecté est refusée (401) et le front redirige vers la connexion.", "couche": "back+front", "statut": "livre", "version": "1.1.0" },
-    { "id": "F08b.2", "critere": "Seul l'organisateur d'un événement peut le modifier ou le supprimer ; sinon 403.", "couche": "back", "statut": "livre", "version": "1.1.0" },
-    { "id": "F08b.3", "critere": "Quand la session expire, l'utilisateur doit se reconnecter.", "couche": "back+front", "statut": "livre", "version": "1.1.0" },
-    { "id": "F08b.4", "critere": "Les routes de l'API sont protégées de la même façon que l'interface.", "couche": "back", "statut": "livre", "version": "1.1.0" },
+    {
+      "id": "F08b.1",
+      "critere": "Une action réservée sans être connecté est refusée (401) et le front redirige vers la connexion.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F08b.2",
+      "critere": "Seul l'organisateur d'un événement peut le modifier ou le supprimer ; sinon 403.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F08b.3",
+      "critere": "Quand la session expire, l'utilisateur doit se reconnecter.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
+    {
+      "id": "F08b.4",
+      "critere": "Les routes de l'API sont protégées de la même façon que l'interface.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.1.0"
+    },
 
-    { "id": "F06.1", "critere": "Le bouton « S'inscrire » est visible si je suis connecté et pas encore inscrit.", "couche": "front", "statut": "livre" },
-    { "id": "F06.2", "critere": "Après inscription, une confirmation s'affiche et le bouton devient « Se désinscrire ».", "couche": "back+front", "statut": "livre", "version": "1.2.0" },
-    { "id": "F06.3", "critere": "Je ne peux pas m'inscrire deux fois au même événement.", "couche": "back", "statut": "livre", "version": "1.2.0" },
-    { "id": "F06.4", "critere": "Un visiteur non connecté qui clique sur « S'inscrire » est redirigé vers la connexion.", "couche": "back+front", "statut": "livre", "version": "1.2.0" },
-    { "id": "F06.5", "critere": "On ne peut pas s'inscrire à un événement passé.", "couche": "back", "statut": "livre", "version": "1.2.0" },
+    {
+      "id": "F06.1",
+      "critere": "Le bouton « S'inscrire » est visible si je suis connecté et pas encore inscrit.",
+      "couche": "front",
+      "statut": "livre"
+    },
+    {
+      "id": "F06.2",
+      "critere": "Après inscription, une confirmation s'affiche et le bouton devient « Se désinscrire ».",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.2.0"
+    },
+    {
+      "id": "F06.3",
+      "critere": "Je ne peux pas m'inscrire deux fois au même événement.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.2.0"
+    },
+    {
+      "id": "F06.4",
+      "critere": "Un visiteur non connecté qui clique sur « S'inscrire » est redirigé vers la connexion.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.2.0"
+    },
+    {
+      "id": "F06.5",
+      "critere": "On ne peut pas s'inscrire à un événement passé.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.2.0"
+    },
 
-    { "id": "F07.1", "critere": "Le bouton « Se désinscrire » est visible sur la fiche si je suis inscrit.", "couche": "front", "statut": "livre" },
-    { "id": "F07.2", "critere": "Après désinscription, une confirmation s'affiche et le bouton redevient « S'inscrire ».", "couche": "back+front", "statut": "livre", "version": "1.2.0" },
-    { "id": "F07.3", "critere": "Ma place est libérée pour les autres participants.", "couche": "back", "statut": "livre", "version": "1.2.0" },
+    {
+      "id": "F07.1",
+      "critere": "Le bouton « Se désinscrire » est visible sur la fiche si je suis inscrit.",
+      "couche": "front",
+      "statut": "livre"
+    },
+    {
+      "id": "F07.2",
+      "critere": "Après désinscription, une confirmation s'affiche et le bouton redevient « S'inscrire ».",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.2.0"
+    },
+    {
+      "id": "F07.3",
+      "critere": "Ma place est libérée pour les autres participants.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.2.0"
+    },
 
-    { "id": "F09.1", "critere": "La liste affiche le nom et l'e-mail de chaque inscrit, ainsi que le nombre total d'inscrits.", "couche": "back+front", "statut": "livre", "version": "1.3.0" },
-    { "id": "F09.2", "critere": "Seul l'organisateur de l'événement peut voir cette liste.", "couche": "back+front", "statut": "livre", "version": "1.3.0" },
-    { "id": "F09.3", "critere": "Si personne n'est inscrit, un message l'indique.", "couche": "back+front", "statut": "livre", "version": "1.3.0" },
+    {
+      "id": "F09.1",
+      "critere": "La liste affiche le nom et l'e-mail de chaque inscrit, ainsi que le nombre total d'inscrits.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.3.0"
+    },
+    {
+      "id": "F09.2",
+      "critere": "Seul l'organisateur de l'événement peut voir cette liste.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.3.0"
+    },
+    {
+      "id": "F09.3",
+      "critere": "Si personne n'est inscrit, un message l'indique.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.3.0"
+    },
 
-    { "id": "F10.1", "critere": "Une capacité maximale (facultative) peut être saisie à la création et à la modification.", "couche": "back+front", "statut": "livre", "version": "1.4.0" },
-    { "id": "F10.2", "critere": "La fiche affiche le nombre de places restantes.", "couche": "back+front", "statut": "livre", "version": "1.4.0" },
-    { "id": "F10.3", "critere": "Quand l'événement est complet, l'inscription est impossible et un message « Complet » s'affiche.", "couche": "back+front", "statut": "livre", "version": "1.4.0" },
-    { "id": "F10.4", "critere": "La capacité ne peut pas être fixée en dessous du nombre d'inscrits actuel.", "couche": "back+front", "statut": "livre", "version": "1.4.0" },
-
-    { "id": "CT.1", "critere": "Toute requête non conforme à openapi.yaml est refusée (400) avec un message clair.", "couche": "back", "statut": "livre", "version": "1.0.1" },
-    { "id": "CT.2", "critere": "Les réponses de l'API sont conformes à openapi.yaml (sinon 500 en dev et en CI).", "couche": "back", "statut": "livre", "version": "1.0.1" },
-    { "id": "CT.3", "critere": "Toutes les erreurs ont le format { \"error\": \"…\" } du contrat.", "couche": "back", "statut": "livre", "version": "1.0.1" }
+    {
+      "id": "F10.1",
+      "critere": "Une capacité maximale (facultative) peut être saisie à la création et à la modification.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.4.0"
+    },
+    {
+      "id": "F10.2",
+      "critere": "La fiche affiche le nombre de places restantes.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.4.0"
+    },
+    {
+      "id": "F10.3",
+      "critere": "Quand l'événement est complet, l'inscription est impossible et un message « Complet » s'affiche.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.4.0"
+    },
+    {
+      "id": "F10.4",
+      "critere": "La capacité ne peut pas être fixée en dessous du nombre d'inscrits actuel.",
+      "couche": "back+front",
+      "statut": "livre",
+      "version": "1.4.0"
+    },
+    {
+      "id": "F11.1",
+      "critere": "Un mot-clé filtre la liste sur le titre ou la description.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F11.2",
+      "critere": "La liste peut être filtrée par date de début et par date de fin, toutes deux inclusives.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F11.3",
+      "critere": "Le lieu peut être filtré par correspondance partielle.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F11.4",
+      "critere": "Les filtres se combinent et l'API renvoie un tableau vide si aucun événement ne correspond.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F11.5",
+      "critere": "Une date invalide ou des bornes inversées renvoient une erreur 400.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F12.1",
+      "critere": "L’API renvoie les événements passés et à venir entre deux jours inclusifs, triés par date.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F12.2",
+      "critere": "Chaque événement du calendrier contient uniquement son identifiant, son titre et sa date et heure de début.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F12.3",
+      "critere": "Une période sans événement renvoie un tableau vide.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F12.4",
+      "critere": "Une borne absente ou invalide, ou des bornes inversées, renvoient une erreur 400.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F13",
+      "jira": "— (à renseigner)",
+      "titre": "Exporter les participants en CSV",
+      "prs": []
+    },
+    {
+      "id": "F13.1",
+      "critere": "L’API télécharge un CSV UTF-8 contenant le nom et l’e-mail des seuls inscrits à l’événement, avec des cellules correctement échappées.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F13.2",
+      "critere": "Si personne n’est inscrit, le CSV contient uniquement les en-têtes.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "F13.3",
+      "critere": "Seuls l’organisateur de l’événement et les administrateurs peuvent télécharger le CSV.",
+      "couche": "back",
+      "statut": "livre"
+    },
+    {
+      "id": "CT.1",
+      "critere": "Toute requête non conforme à openapi.yaml est refusée (400) avec un message clair.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.0.1"
+    },
+    {
+      "id": "CT.2",
+      "critere": "Les réponses de l'API sont conformes à openapi.yaml (sinon 500 en dev et en CI).",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.0.1"
+    },
+    {
+      "id": "CT.3",
+      "critere": "Toutes les erreurs ont le format { \"error\": \"…\" } du contrat.",
+      "couche": "back",
+      "statut": "livre",
+      "version": "1.0.1"
+    }
   ]
 }

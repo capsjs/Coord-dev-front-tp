@@ -6,15 +6,16 @@
 
 Version courante du contrat d'API : **2.0.0**
 
-**48 exigences** · **181 tests reliés** (67 back, 58 front, 56 scénarios Gherkin)
+**61 exigences** · **190 tests reliés** (76 back, 58 front, 56 scénarios Gherkin)
 
 ## Synthèse de couverture
 
 | Statut | Nombre |
 |---|---:|
 | Testé (back + front) | 23 |
-| Testé (back) | 19 |
+| Testé (back) | 31 |
 | Testé (front) | 6 |
+| Aucun test | 1 |
 
 La colonne **Version** désigne la version du contrat API ayant livré l’exigence côté backend.
 Un critère `back+front` nécessite au moins un test lié dans chaque couche.
@@ -121,6 +122,25 @@ La valeur « à renseigner » signifie qu'aucune PR n'est encore documentée pou
 | **F10.2** | La fiche affiche le nombre de places restantes. | SCRUM-31 | back+front | **Back** : `backend/test/capacity.test.js` › Capacité d'un événement (F10) › enregistre la capacité saisie à la création<br>**Back** : `backend/test/capacity.test.js` › Capacité d'un événement (F10) › met à jour les places restantes sur la fiche et la liste<br>**Front** : `frontend/tests/components/RegistrationAction.test.tsx` › clic sur S'inscrire › demande à rafraîchir la fiche après une inscription<br>**Front** : `frontend/tests/pages/EventDetailPage.test.tsx` › EventDetailPage › affiche Sans limite si aucune capacité n'est fixée<br>**Front** : `frontend/tests/pages/EventDetailPage.test.tsx` › EventDetailPage › affiche le nombre de places restantes<br>**Front** : `frontend/tests/pages/EventDetailPage.test.tsx` › EventDetailPage › accorde au singulier une seule place restante<br>**Front** : `frontend/tests/pages/EventDetailPage.test.tsx` › EventDetailPage › met à jour les places restantes après une inscription | — (à renseigner) | 1.4.0 | Testé (back + front) |
 | **F10.3** | Quand l'événement est complet, l'inscription est impossible et un message « Complet » s'affiche. | SCRUM-31 | back+front | **Back** : `backend/test/capacity.test.js` › Capacité d'un événement (F10) › refuse l'inscription quand l'événement est complet (409)<br>**Back** : `backend/test/capacity.test.js` › Capacité d'un événement (F10) › libère une place à la désinscription<br>**Back** : `backend/test/capacity.test.js` › Capacité d'un événement (F10) › n'accepte pas plus d'inscrits que de places quand les demandes arrivent en même temps<br>**Front** : `frontend/tests/components/RegistrationAction.test.tsx` › RegistrationAction › affiche Complet sans bouton à un participant non inscrit<br>**Front** : `frontend/tests/components/RegistrationAction.test.tsx` › RegistrationAction › affiche Complet à un visiteur sur un événement complet<br>**Front** : `frontend/tests/components/RegistrationAction.test.tsx` › clic sur S'inscrire › signale un événement devenu complet et demande à rafraîchir la fiche<br>**Front** : `frontend/tests/components/registrationStatus.test.ts` › getRegistrationStatus › renvoie full pour un participant ou un visiteur si l'événement est complet<br>**Front** : `frontend/tests/pages/EventDetailPage.test.tsx` › EventDetailPage › affiche Complet quand il ne reste aucune place | — (à renseigner) | 1.4.0 | Testé (back + front) |
 | **F10.4** | La capacité ne peut pas être fixée en dessous du nombre d'inscrits actuel. | SCRUM-31 | back+front | **Back** : `backend/test/capacity.test.js` › Capacité d'un événement (F10) › refuse une capacité inférieure au nombre d'inscrits (400)<br>**Back** : `backend/test/capacity.test.js` › Capacité d'un événement (F10) › accepte une capacité égale au nombre d'inscrits : l'événement devient complet<br>**Front** : `frontend/tests/pages/EventFormPage.test.tsx` › EventFormPage › affiche le refus de l'API si la capacité est sous le nombre d'inscrits | — (à renseigner) | 1.4.0 | Testé (back + front) |
+
+## F11 : Rechercher et filtrer les événements à venir (SCRUM-95)
+
+| Exigence | Critère | Story Jira | Couche | Tests | Commit / PR | Version | Statut |
+|---|---|---|---|---|---|---|---|
+| **F11.1** | Un mot-clé filtre la liste sur le titre ou la description. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › cherche une sous-chaîne dans le titre ou la description, avec un caractère % littéral | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
+| **F11.2** | La liste peut être filtrée par date de début et par date de fin, toutes deux inclusives. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
+| **F11.3** | Le lieu peut être filtré par correspondance partielle. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
+| **F11.4** | Les filtres se combinent et l'API renvoie un tableau vide si aucun événement ne correspond. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › inclut le début et la fin du jour et combine les dates, le lieu et le mot-clé | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
+| **F11.5** | Une date invalide ou des bornes inversées renvoient une erreur 400. | SCRUM-95 | back | **Back** : `backend/test/events.test.js` › Recherche et filtres (GET /api/events) › rejette une date impossible, un format non prévu et des bornes inversées | [#37](https://github.com/capsjs/Coord-dev-front-tp/pull/37) | — | Testé (back) |
+
+## F12 : Consulter les événements du calendrier (— (à renseigner))
+
+| Exigence | Critère | Story Jira | Couche | Tests | Commit / PR | Version | Statut |
+|---|---|---|---|---|---|---|---|
+| **F12.1** | L’API renvoie les événements passés et à venir entre deux jours inclusifs, triés par date. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie les événements passés de la période, bornes incluses et triés | — (à renseigner) | — | Testé (back) |
+| **F12.2** | Chaque événement du calendrier contient uniquement son identifiant, son titre et sa date et heure de début. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie les événements passés de la période, bornes incluses et triés | — (à renseigner) | — | Testé (back) |
+| **F12.3** | Une période sans événement renvoie un tableau vide. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › renvoie un tableau vide si aucun événement ne correspond | — (à renseigner) | — | Testé (back) |
+| **F12.4** | Une borne absente ou invalide, ou des bornes inversées, renvoient une erreur 400. | — (à renseigner) | back | **Back** : `backend/test/calendar.test.js` › Calendrier public (GET /api/events/calendar) › rejette une borne absente, invalide ou inversée | — (à renseigner) | — | Testé (back) |
 
 ## CT : Respect du contrat d'API (SCRUM-65 / SCRUM-75)
 

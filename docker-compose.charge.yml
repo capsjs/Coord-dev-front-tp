@@ -1,0 +1,32 @@
+# Visualisation des tests de charge (SCRUM-86) : k6 → InfluxDB → Grafana, en local.
+# Démarrer : make grafana   puis   make charge   → http://localhost:3001
+# Séparé de docker-compose.yml : la stack habituelle (MySQL, API, front) ne change pas.
+services:
+  influxdb:
+    image: influxdb:1.11.8
+    environment:
+      INFLUXDB_DB: k6
+      INFLUXDB_HTTP_AUTH_ENABLED: "false"
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb-data:/var/lib/influxdb
+
+  grafana:
+    image: grafana/grafana:12.4.16
+    depends_on:
+      - influxdb
+    environment:
+      # Projet de démo en local : accès sans connexion, en lecture (admin / admin pour modifier).
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/charge-k6.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./perf/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./perf/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  influxdb-data:
