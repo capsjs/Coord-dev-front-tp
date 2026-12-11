@@ -5,9 +5,10 @@ import {
   unregisterFromEvent,
   getMyRegistrations,
   getEventRegistrations,
+  exportEventRegistrationsCsv,
 } from "../../src/api/registrations";
 
-import { apiFetch, ApiError } from "../../src/api/client";
+import { apiFetch, apiFetchBlob, ApiError } from "../../src/api/client";
 
 import type { Event } from "../../src/types/event";
 import type {
@@ -18,6 +19,7 @@ import type {
 // Simulation du client HTTP centralisé
 vi.mock("../../src/api/client", () => ({
   apiFetch: vi.fn(),
+  apiFetchBlob: vi.fn(),
   ApiError: class ApiError extends Error {
     constructor(
       public status: number,
@@ -29,6 +31,7 @@ vi.mock("../../src/api/client", () => ({
 }));
 
 const mockedApiFetch = vi.mocked(apiFetch);
+const mockedApiFetchBlob = vi.mocked(apiFetchBlob);
 
 const mockRegistration: Registration = {
   eventId: 1,
@@ -135,6 +138,61 @@ describe("API Inscriptions", () => {
 
     await expect(unregisterFromEvent(1)).rejects.toMatchObject({
       status: 404,
+    });
+  });
+
+  it("[F13.1] télécharge le CSV des inscrits avec le nom de fichier renvoyé par l'API", async () => {
+    const blob = new Blob(["nom,email\r\nPaula,paula@example.com\r\n"], {
+      type: "text/csv;charset=utf-8",
+    });
+    mockedApiFetchBlob.mockResolvedValue({
+      blob,
+      filename: "participants-1.csv",
+    });
+
+    const result = await exportEventRegistrationsCsv(1);
+
+    expect(mockedApiFetchBlob).toHaveBeenCalledWith(
+      "/events/1/registrations/export",
+    );
+    expect(result).toEqual({
+      blob,
+      filename: "participants-1.csv",
+    });
+  });
+
+  it("[F13.1] utilise participants-{id}.csv si l'en-tête Content-Disposition n'est pas exposé", async () => {
+    const blob = new Blob(["nom,email\r\n"], {
+      type: "text/csv;charset=utf-8",
+    });
+    mockedApiFetchBlob.mockResolvedValue({
+      blob,
+      filename: null,
+    });
+
+    const result = await exportEventRegistrationsCsv(42);
+
+    expect(mockedApiFetchBlob).toHaveBeenCalledWith(
+      "/events/42/registrations/export",
+    );
+    expect(result).toEqual({
+      blob,
+      filename: "participants-42.csv",
+    });
+  });
+
+  it("[F13.3] propage l'erreur 403 lors de l'export CSV si l'utilisateur n'est pas autorisé", async () => {
+    mockedApiFetchBlob.mockRejectedValue(
+      new ApiError(
+        403,
+        "Seul l'organisateur de l'événement peut voir la liste des participants",
+      ),
+    );
+
+    await expect(exportEventRegistrationsCsv(1)).rejects.toMatchObject({
+      status: 403,
+      message:
+        "Seul l'organisateur de l'événement peut voir la liste des participants",
     });
   });
 });

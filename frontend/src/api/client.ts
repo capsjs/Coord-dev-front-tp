@@ -26,10 +26,27 @@ export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
 }
 
-export async function apiFetch<T>(
+export interface DownloadedFile {
+  blob: Blob;
+  filename: string | null;
+}
+
+function parseContentDispositionFilename(
+  contentDisposition: string | null,
+): string | null {
+  if (!contentDisposition) {
+    return null;
+  }
+
+  const match = contentDisposition.match(/filename="?([^";]+)"?/i);
+
+  return match?.[1]?.trim() || null;
+}
+
+async function apiRequest(
   path: string,
   options: RequestInit = {},
-): Promise<T> {
+): Promise<Response> {
   const headers = new Headers(options.headers);
 
   if (options.body) {
@@ -56,13 +73,9 @@ export async function apiFetch<T>(
     );
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  const data = await response.json().catch(() => null);
-
   if (!response.ok) {
+    const data = await response.json().catch(() => null);
+
     // Une requête authentifiée reçoit 401 :
     // le token utilisé n'est plus valide.
     if (response.status === 401 && token && getToken() === token) {
@@ -79,5 +92,33 @@ export async function apiFetch<T>(
     );
   }
 
+  return response;
+}
+
+export async function apiFetch<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const response = await apiRequest(path, options);
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const data = await response.json().catch(() => null);
+
   return data as T;
+}
+
+export async function apiFetchBlob(
+  path: string,
+  options: RequestInit = {},
+): Promise<DownloadedFile> {
+  const response = await apiRequest(path, options);
+  const blob = await response.blob();
+  const filename = parseContentDispositionFilename(
+    response.headers.get("Content-Disposition"),
+  );
+
+  return { blob, filename };
 }
