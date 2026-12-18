@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { getEvents, deleteEvent } from "../api/events";
+import { getMyRegistrations } from "../api/registrations";
 import { useAuth } from "../auth/useAuth";
 import { EventFiltersBar } from "../components/EventFiltersBar";
 import { EventsCalendar } from "../components/EventsCalendar";
@@ -12,10 +13,19 @@ import {
 } from "../types/eventFilters";
 import { usePageTitle } from "../hooks/usePageTitle";
 
+const EMPTY_REGISTERED_IDS: ReadonlySet<number> = new Set();
+
 export function EventsPage() {
   usePageTitle("Événements");
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
   const [events, setEvents] = useState<Event[]>([]);
+  const [registrationState, setRegistrationState] = useState<{
+    participantId: number | null;
+    ids: ReadonlySet<number>;
+  }>({
+    participantId: null,
+    ids: EMPTY_REGISTERED_IDS,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -30,8 +40,46 @@ export function EventsPage() {
 
   // Seuls les organisateurs et administrateurs peuvent créer.
   const canCreate = user?.role === "organizer" || user?.role === "admin";
+  const participantId = user?.role === "participant" ? user.id : null;
+  const activeRegisteredIds =
+    participantId !== null && registrationState.participantId === participantId
+      ? registrationState.ids
+      : EMPTY_REGISTERED_IDS;
   const hasAppliedFilters = hasActiveEventFilters(appliedFilters);
   const canReset = hasActiveEventFilters(draftFilters) || hasAppliedFilters;
+
+  useEffect(() => {
+    if (participantId === null) {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadMyRegistrations() {
+      try {
+        const myEvents = await getMyRegistrations();
+        if (!cancelled) {
+          setRegistrationState({
+            participantId,
+            ids: new Set(myEvents.map((item) => item.id)),
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setRegistrationState({
+            participantId,
+            ids: EMPTY_REGISTERED_IDS,
+          });
+        }
+      }
+    }
+
+    loadMyRegistrations();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [participantId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -199,7 +247,7 @@ export function EventsPage() {
       </div>
 
       {viewMode === "calendar" ? (
-        <EventsCalendar />
+        <EventsCalendar registeredEventIds={activeRegisteredIds} />
       ) : (
         <>
           <EventFiltersBar
@@ -233,11 +281,17 @@ export function EventsPage() {
                   user?.role === "admin" ||
                   (user?.role === "organizer" &&
                     Number(user.id) === event.organizerId);
+                const isReserved = activeRegisteredIds.has(event.id);
 
                 return (
                   <article className="event-card" key={event.id}>
                     <div className="event-card-content">
-                      <h2>{event.title}</h2>
+                      <div className="event-card-header">
+                        <h2>{event.title}</h2>
+                        {isReserved && (
+                          <span className="badge badge-reserved">Réservé</span>
+                        )}
+                      </div>
 
                       <p>{event.description}</p>
 

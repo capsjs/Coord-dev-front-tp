@@ -6,6 +6,7 @@ import EventFormPage from "./pages/EventFormPage";
 import { EventsPage } from "./pages/EventsPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { MyReservationsPage } from "./pages/MyReservationsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -26,6 +27,11 @@ export default function App() {
         {/* Utilisateurs connectés */}
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+
+        {/* Participants */}
+        <Route element={<ProtectedRoute roles={["participant"]} />}>
+          <Route path="/reservations" element={<MyReservationsPage />} />
         </Route>
 
         {/* Organisateurs et administrateurs */}

@@ -45,6 +45,12 @@ type Story = StoryObj<typeof meta>;
 
 export const AvecÉvénements: Story = {};
 
+export const AvecÉvénementRéservé: Story = {
+  args: {
+    registeredEventIds: new Set([2]),
+  },
+};
+
 export const MoisVide: Story = {
   args: {
     fetchEvents: async () => [],

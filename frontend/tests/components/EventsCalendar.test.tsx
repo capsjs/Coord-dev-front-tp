@@ -42,13 +42,21 @@ const mockDecemberEvents: CalendarEvent[] = [
   },
 ];
 
-function renderCalendar(initialMonth = new Date(2026, 11, 1)) {
+function renderCalendar(
+  initialMonth = new Date(2026, 11, 1),
+  registeredEventIds?: ReadonlySet<number>,
+) {
   return render(
     <MemoryRouter initialEntries={["/events"]}>
       <Routes>
         <Route
           path="/events"
-          element={<EventsCalendar initialMonth={initialMonth} />}
+          element={
+            <EventsCalendar
+              initialMonth={initialMonth}
+              registeredEventIds={registeredEventIds}
+            />
+          }
         />
         <Route
           path="/events/:id"
@@ -245,5 +253,23 @@ describe("Calendrier mensuel des événements (F12)", () => {
     expect(links).toHaveLength(2);
     expect(links[0]).toHaveTextContent("Café matinal");
     expect(links[1]).toHaveTextContent("Meetup du soir");
+  });
+
+  it("affiche le tag « Réservé » uniquement sur les événements auxquels le participant est inscrit", async () => {
+    renderCalendar(new Date(2026, 11, 1), new Set([2]));
+
+    const reservedLink = await screen.findByRole("link", {
+      name: /Conférence React/,
+    });
+    const unreservedLink = screen.getByRole("link", {
+      name: /Atelier TypeScript/,
+    });
+
+    expect(within(reservedLink).getByText("Réservé")).toBeInTheDocument();
+    expect(reservedLink).toHaveClass("calendar-event-link-reserved");
+    expect(
+      within(unreservedLink).queryByText("Réservé"),
+    ).not.toBeInTheDocument();
+    expect(unreservedLink).not.toHaveClass("calendar-event-link-reserved");
   });
 });

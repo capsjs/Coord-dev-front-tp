@@ -243,9 +243,16 @@ button:disabled {
   background: var(--role-organizer-bg);
 }
 
-.badge-participant {
+.badge-participant,
+.badge-reserved {
   color: var(--role-participant);
   background: var(--role-participant-bg);
+}
+
+.badge-past {
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
 }
 
 /* ========================================
@@ -539,10 +546,26 @@ textarea {
   flex: 1;
 }
 
+.event-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.event-card-header .badge {
+  flex-shrink: 0;
+}
+
 .event-card-content h2 {
   font-size: 1.25rem;
   margin: 0 0 0.8rem;
   color: var(--primary);
+}
+
+.event-card-header h2 {
+  margin: 0;
 }
 
 .event-card-content p {
@@ -844,9 +867,43 @@ button.events-view-button.active:hover {
   background: var(--primary);
 }
 
+.calendar-event-link-reserved {
+  color: var(--role-participant);
+  background: var(--role-participant-bg);
+  border-left-color: var(--role-participant);
+}
+
+.calendar-event-link-reserved:hover,
+.calendar-event-link-reserved:focus-visible {
+  color: #ffffff;
+  background: var(--role-participant);
+}
+
+.calendar-event-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
 .calendar-event-time {
   font-weight: 700;
   font-size: 0.72rem;
+}
+
+.calendar-event-tag {
+  padding: 0.05rem 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--role-participant);
+  border-radius: 999px;
+}
+
+.calendar-event-link-reserved:hover .calendar-event-tag,
+.calendar-event-link-reserved:focus-visible .calendar-event-tag {
+  color: var(--role-participant);
+  background: #ffffff;
 }
 
 .calendar-event-title {
