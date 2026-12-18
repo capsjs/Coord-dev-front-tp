@@ -2,7 +2,7 @@ COMPOSE := docker compose
 API_URL ?= http://localhost:3000
 
 .DEFAULT_GOAL := help
-.PHONY: help up down restart build rebuild logs logs-db ps reset test lint install hooks coverage bdd bdd-api charge charge-cloud grafana grafana-stop shell db docs health
+.PHONY: help up down restart build rebuild logs logs-db ps reset test lint install hooks mock front-mock coverage bdd bdd-api charge charge-cloud grafana grafana-stop shell db docs health
 
 help: ## Affiche cette aide
 	@echo "Commandes disponibles :"
@@ -127,6 +127,18 @@ grafana: ## Démarre Grafana + InfluxDB pour suivre les tests de charge (http://
 
 grafana-stop: ## Arrête Grafana et InfluxDB (les mesures sont conservées)
 	$(COMPOSE_CHARGE) down
+
+# Mock de l'API (SCRUM-71) : Prism sert les réponses d'exemple de backend/openapi.yaml, sans back ni base.
+# Le contrat est lu au démarrage : après une modification d'openapi.yaml, relancer make mock.
+MOCK_PORT ?= 4010
+
+mock: ## Fausse API générée depuis openapi.yaml (Prism) : http://localhost:4010/api, sans back ni base (Ctrl+C pour arrêter)
+	docker run --rm --init -p $(MOCK_PORT):4010 -v "$(CURDIR)/backend/openapi.yaml:/tmp/openapi.yaml:ro" \
+		stoplight/prism:5.14.2 mock -h 0.0.0.0 /tmp/openapi.yaml
+
+front-mock: ## Front en dev (Vite) branché sur le mock ; lancer make mock dans un autre terminal
+	@test -d frontend/node_modules || (cd frontend && npm ci)
+	cd frontend && VITE_API_URL=http://localhost:$(MOCK_PORT)/api npm run dev
 
 lint: ## Vérifie le code du back (ESLint) et le contrat d'API (Spectral)
 	@test -d backend/node_modules || (cd backend && npm install)
