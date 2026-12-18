@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   getEvents,
+  getCalendarEvents,
   getEventById,
   createEvent,
   updateEvent,
@@ -10,6 +11,7 @@ import {
 
 import { apiFetch, ApiError } from "../../src/api/client";
 
+import type { CalendarEvent } from "../../src/types/calendarEvent";
 import type { Event } from "../../src/types/event";
 import type { EventFormData } from "../../src/types/eventFormData";
 
@@ -95,6 +97,22 @@ describe("API Events", () => {
     });
 
     expect(mockedApiFetch).toHaveBeenCalledWith("/events");
+  });
+
+  it("récupère les événements du calendrier sur une période", async () => {
+    const calendarItem: CalendarEvent = {
+      id: 1,
+      title: "Conférence React",
+      date: "2026-12-15T17:00:00.000Z",
+    };
+    mockedApiFetch.mockResolvedValue([calendarItem]);
+
+    const result = await getCalendarEvents("2026-12-01", "2026-12-31");
+
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      "/events/calendar?dateFrom=2026-12-01&dateTo=2026-12-31",
+    );
+    expect(result).toEqual([calendarItem]);
   });
 
   it("récupère un événement par son identifiant", async () => {

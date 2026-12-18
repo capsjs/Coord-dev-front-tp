@@ -1,4 +1,5 @@
 import { apiFetch } from "./client";
+import type { CalendarEvent } from "../types/calendarEvent";
 import type { Event } from "../types/event";
 import type { EventFilters } from "../types/eventFilters";
 import type { EventFormData } from "../types/eventFormData";
@@ -21,6 +22,15 @@ export async function getEvents(filters?: EventFilters): Promise<Event[]> {
 
   const query = params.toString();
   return apiFetch<Event[]>(query ? `/events?${query}` : "/events");
+}
+
+// Récupérer les événements du calendrier sur une période (passés et à venir — F12)
+export async function getCalendarEvents(
+  dateFrom: string,
+  dateTo: string,
+): Promise<CalendarEvent[]> {
+  const params = new URLSearchParams({ dateFrom, dateTo });
+  return apiFetch<CalendarEvent[]>(`/events/calendar?${params.toString()}`);
 }
 
 // Récupérer un événement

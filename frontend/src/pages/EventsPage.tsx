@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { getEvents, deleteEvent } from "../api/events";
 import { useAuth } from "../auth/useAuth";
 import { EventFiltersBar } from "../components/EventFiltersBar";
+import { EventsCalendar } from "../components/EventsCalendar";
 import type { Event } from "../types/event";
 import {
   EMPTY_EVENT_FILTERS,
@@ -13,6 +14,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 
 export function EventsPage() {
   usePageTitle("Événements");
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -155,104 +157,144 @@ export function EventsPage() {
           <p>Retrouve tous les événements disponibles.</p>
         </div>
 
-        {canCreate && (
-          <Link to="/events/new" className="button">
-            Créer un événement
-          </Link>
-        )}
+        <div className="events-header-actions">
+          <div
+            className="events-view-switch"
+            role="group"
+            aria-label="Mode d'affichage"
+          >
+            <button
+              type="button"
+              className={
+                viewMode === "list"
+                  ? "events-view-button active"
+                  : "events-view-button"
+              }
+              aria-pressed={viewMode === "list"}
+              onClick={() => setViewMode("list")}
+            >
+              Liste
+            </button>
+
+            <button
+              type="button"
+              className={
+                viewMode === "calendar"
+                  ? "events-view-button active"
+                  : "events-view-button"
+              }
+              aria-pressed={viewMode === "calendar"}
+              onClick={() => setViewMode("calendar")}
+            >
+              Calendrier
+            </button>
+          </div>
+
+          {canCreate && (
+            <Link to="/events/new" className="button">
+              Créer un événement
+            </Link>
+          )}
+        </div>
       </div>
 
-      <EventFiltersBar
-        filters={draftFilters}
-        canReset={canReset}
-        loading={loading}
-        onChange={setDraftFilters}
-        onSubmit={handleApplyFilters}
-        onReset={handleResetFilters}
-      />
-
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-
-      {loading ? (
-        <p>Chargement des événements...</p>
-      ) : loadFailed ? null : events.length === 0 ? (
-        <p>
-          {hasAppliedFilters
-            ? "Aucun événement ne correspond à cette recherche."
-            : "Aucun événement pour le moment."}
-        </p>
+      {viewMode === "calendar" ? (
+        <EventsCalendar />
       ) : (
-        <div className="events-list">
-          {events.map((event) => {
-            // Seul le propriétaire ou un admin peut gérer l'événement.
-            const canManage =
-              user?.role === "admin" ||
-              (user?.role === "organizer" &&
-                Number(user.id) === event.organizerId);
+        <>
+          <EventFiltersBar
+            filters={draftFilters}
+            canReset={canReset}
+            loading={loading}
+            onChange={setDraftFilters}
+            onSubmit={handleApplyFilters}
+            onReset={handleResetFilters}
+          />
 
-            return (
-              <article className="event-card" key={event.id}>
-                <div className="event-card-content">
-                  <h2>{event.title}</h2>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
 
-                  <p>{event.description}</p>
+          {loading ? (
+            <p>Chargement des événements...</p>
+          ) : loadFailed ? null : events.length === 0 ? (
+            <p>
+              {hasAppliedFilters
+                ? "Aucun événement ne correspond à cette recherche."
+                : "Aucun événement pour le moment."}
+            </p>
+          ) : (
+            <div className="events-list">
+              {events.map((event) => {
+                // Seul le propriétaire ou un admin peut gérer l'événement.
+                const canManage =
+                  user?.role === "admin" ||
+                  (user?.role === "organizer" &&
+                    Number(user.id) === event.organizerId);
 
-                  <p>
-                    <strong>Date :</strong> {formatDate(event.date)}
-                  </p>
+                return (
+                  <article className="event-card" key={event.id}>
+                    <div className="event-card-content">
+                      <h2>{event.title}</h2>
 
-                  <p>
-                    <strong>Lieu :</strong> {event.location}
-                  </p>
+                      <p>{event.description}</p>
 
-                  <p>
-                    <strong>Organisateur :</strong> {event.organizer.name}
-                  </p>
+                      <p>
+                        <strong>Date :</strong> {formatDate(event.date)}
+                      </p>
 
-                  <p>
-                    <strong>Prix :</strong>{" "}
-                    {formatPrice(event.price, event.currency)}
-                  </p>
-                </div>
+                      <p>
+                        <strong>Lieu :</strong> {event.location}
+                      </p>
 
-                <div className="event-card-actions">
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/events/${event.id}`)}
-                  >
-                    Voir le détail
-                  </button>
+                      <p>
+                        <strong>Organisateur :</strong> {event.organizer.name}
+                      </p>
 
-                  {canManage && (
-                    <>
-                      <Link
-                        to={`/events/${event.id}/edit`}
-                        className="button-secondary"
-                      >
-                        Modifier
-                      </Link>
+                      <p>
+                        <strong>Prix :</strong>{" "}
+                        {formatPrice(event.price, event.currency)}
+                      </p>
+                    </div>
 
+                    <div className="event-card-actions">
                       <button
                         type="button"
-                        className="button-secondary"
-                        disabled={deletingId === event.id}
-                        onClick={() => handleDelete(event.id)}
+                        onClick={() => navigate(`/events/${event.id}`)}
                       >
-                        {deletingId === event.id
-                          ? "Suppression..."
-                          : "Supprimer"}
+                        Voir le détail
                       </button>
-                    </>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+
+                      {canManage && (
+                        <>
+                          <Link
+                            to={`/events/${event.id}/edit`}
+                            className="button-secondary"
+                          >
+                            Modifier
+                          </Link>
+
+                          <button
+                            type="button"
+                            className="button-secondary"
+                            disabled={deletingId === event.id}
+                            onClick={() => handleDelete(event.id)}
+                          >
+                            {deletingId === event.id
+                              ? "Suppression..."
+                              : "Supprimer"}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
     </section>
   );

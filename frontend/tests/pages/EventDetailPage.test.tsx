@@ -39,11 +39,13 @@ const mockedGetEventRegistrations = vi.mocked(getEventRegistrations);
 const mockedGetMyRegistrations = vi.mocked(getMyRegistrations);
 const mockedRegisterToEvent = vi.mocked(registerToEvent);
 
+const ONE_DAY = 24 * 60 * 60 * 1000;
+
 const mockEvent: Event = {
   id: 1,
   title: "Conférence React",
   description: "Découverte de React",
-  date: "2026-12-15T17:00:00.000Z",
+  date: new Date(Date.now() + 7 * ONE_DAY).toISOString(),
   location: "Montpellier",
   price: 15,
   currency: "EUR",
