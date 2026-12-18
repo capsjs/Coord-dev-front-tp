@@ -126,7 +126,18 @@ export function RegistrationAction({
 
   switch (status) {
     case "past":
-      return <p>Cet événement est terminé.</p>;
+      // Info au chargement → status (polite). Erreur après un clic → alert (assertive).
+      return (
+        <div className="event-registration">
+          <p>Cet événement est terminé.</p>
+          <p
+            className="error"
+            role={actionError ? "alert" : "status"}
+          >
+            {actionError ?? "Cet événement est déjà passé"}
+          </p>
+        </div>
+      );
 
     case "visitor":
       // On mémorise la fiche pour y revenir après la connexion
