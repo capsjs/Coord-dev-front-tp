@@ -41,8 +41,15 @@ Créés par l'API au premier démarrage :
 | admin       | `admin@events.local`       | `admin1234`  |
 | organizer   | `orga@events.local`        | `orga1234`   |
 | participant | `participant@events.local` | `part1234`   |
+| participant | `camille@events.local`     | `part1234`   |
 
-Les comptes de démo (organizer/participant) se désactivent avec `SEED_DEMO=false`.
+Avec eux, un jeu de données cohérent (SCRUM-71, [backend/src/seed.js](backend/src/seed.js)) : 4 événements d'Olivia Orga
+(gratuit, payant, avec ou sans jauge, un atelier complet, un événement passé) et leurs inscriptions. Les dates sont relatives
+au jour du seed. Le jeu de démo se désactive avec `SEED_DEMO=false`.
+
+Les tests (`make test`, `make bdd`, `make coverage`, `make charge`) suppriment à la fin les comptes qu'ils ont créés
+(`test-…`, `bdd-…`, `charge-…@example.com`) avec leurs événements et inscriptions : l'appli n'affiche que la démo et
+ce que vous avez saisi. `make seed` remet la base dans l'état de démo.
 
 ### Configuration
 
@@ -81,6 +88,8 @@ Tapez `make` seul pour afficher la liste.
 | `make db`      | Ouvre la console MySQL                                         |
 | `make shell`   | Ouvre un shell dans le conteneur de l'API                      |
 | `make reset`   | **Vide la base** et redémarre (comptes de démo recréés)        |
+| `make seed`    | Remet les données à l'état de démo (sans redémarrer ni toucher au schéma) |
+| `make clean-test` | Supprime seulement les données laissées par les tests       |
 | `make install` | Installe les dépendances npm du back en local                  |
 | `make hooks`   | Active le hook pre-commit (compose + lint vérifiés à chaque commit), une fois par clone |
 
