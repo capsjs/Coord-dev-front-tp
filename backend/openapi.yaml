@@ -70,6 +70,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResponse" }
+              examples: { CompteCree: { $ref: "#/components/examples/CompteCree" } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "409":
           description: Email déjà utilisé
@@ -95,6 +96,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResponse" }
+              examples: { ConnexionOrganisatrice: { $ref: "#/components/examples/ConnexionOrganisatrice" } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401":
           description: Identifiants incorrects
@@ -116,6 +118,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/User" }
+              examples: { ProfilOrganisatrice: { $ref: "#/components/examples/ProfilOrganisatrice" } }
         "401": { $ref: "#/components/responses/Unauthorized" }
     patch:
       tags: [Auth]
@@ -216,6 +219,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Event" }
+              examples: { MesInscriptions: { $ref: "#/components/examples/MesInscriptions" } }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/events/{id}/registrations/export:
@@ -369,6 +373,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Event" }
+              examples: { EvenementsAVenir: { $ref: "#/components/examples/EvenementsAVenir" } }
         "400": { $ref: "#/components/responses/BadRequest" }
     post:
       tags: [Événements]
@@ -389,6 +394,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Event" }
+              examples: { Evenement: { $ref: "#/components/examples/Evenement" } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -407,6 +413,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Event" }
+              examples: { Evenement: { $ref: "#/components/examples/Evenement" } }
         "404": { $ref: "#/components/responses/EventNotFound" }
     put:
       tags: [Événements]
@@ -428,6 +435,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Event" }
+              examples: { Evenement: { $ref: "#/components/examples/Evenement" } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/NotOwner" }
@@ -475,6 +483,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/CalendarEvent" }
+              examples: { EvenementsCalendrier: { $ref: "#/components/examples/EvenementsCalendrier" } }
         "400": { $ref: "#/components/responses/BadRequest" }
   # ---------------------------------------------------------------- Inscriptions
   /api/events/{id}/registrations:
@@ -497,6 +506,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/EventRegistration" }
+              examples: { Participants: { $ref: "#/components/examples/Participants" } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: Ni organisateur de l'événement, ni admin
@@ -522,6 +532,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Registration" }
+              examples: { Inscription: { $ref: "#/components/examples/Inscription" } }
         "400":
           description: Événement déjà passé
           content:
@@ -613,6 +624,50 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
           example: { error: Événement introuvable }
+
+  # Exemples de réponses (SCRUM-71) : servis par le mock Prism (make mock) et affichés dans le Swagger.
+  # Ils reprennent le jeu de démo des seeds (backend/src/seed.js) pour que le mock et la vraie base se ressemblent.
+  examples:
+    EvenementsAVenir:
+      summary: Les 3 événements à venir du jeu de démo
+      value:
+        - { id: 1, title: Meetup JavaScript Lyon, description: "Trois talks courts autour de React 19 et des Server Components, suivis d’un apéro.", date: "2027-03-11T18:00:00.000Z", location: "La Cordée, Lyon", price: 0, currency: EUR, capacity: 40, remainingSeats: 39, organizerId: 2, organizer: { id: 2, name: Olivia Orga }, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z" }
+        - { id: 2, title: Atelier Docker pour débutants, description: "Deux heures de pratique : images, conteneurs et Docker Compose. Apportez votre ordinateur.", date: "2027-03-18T09:00:00.000Z", location: "Ynov Campus, Paris", price: 25, currency: EUR, capacity: 2, remainingSeats: 0, organizerId: 2, organizer: { id: 2, name: Olivia Orga }, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z" }
+        - { id: 3, title: Conférence Accessibilité Web, description: "Une journée pour rendre ses interfaces utilisables par tous : RGAA, lecteurs d’écran, contrastes.", date: "2027-04-12T08:00:00.000Z", location: "Cap Sciences, Bordeaux", price: 49, currency: EUR, capacity: null, remainingSeats: null, organizerId: 2, organizer: { id: 2, name: Olivia Orga }, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z" }
+    Evenement:
+      summary: Un événement (le Meetup JavaScript du jeu de démo)
+      value: { id: 1, title: Meetup JavaScript Lyon, description: "Trois talks courts autour de React 19 et des Server Components, suivis d’un apéro.", date: "2027-03-11T18:00:00.000Z", location: "La Cordée, Lyon", price: 0, currency: EUR, capacity: 40, remainingSeats: 39, organizerId: 2, organizer: { id: 2, name: Olivia Orga }, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z" }
+    EvenementsCalendrier:
+      summary: Événements passés et à venir sur la période
+      value:
+        - { id: 4, title: Soirée retours d’expérience Front, date: "2027-03-01T18:00:00.000Z" }
+        - { id: 1, title: Meetup JavaScript Lyon, date: "2027-03-11T18:00:00.000Z" }
+        - { id: 2, title: Atelier Docker pour débutants, date: "2027-03-18T09:00:00.000Z" }
+    ConnexionOrganisatrice:
+      summary: Olivia Orga connectée (rôle organizer)
+      value:
+        token: jeton-de-demo-prism
+        user: { id: 2, email: orga@events.local, name: Olivia Orga, role: organizer, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z" }
+    CompteCree:
+      summary: Nouveau compte participant, connecté
+      value:
+        token: jeton-de-demo-prism
+        user: { id: 5, email: jeanne@example.com, name: Jeanne Dupont, role: participant, createdAt: "2026-12-18T10:00:00.000Z", updatedAt: "2026-12-18T10:00:00.000Z" }
+    ProfilOrganisatrice:
+      summary: Profil d'Olivia Orga
+      value: { id: 2, email: orga@events.local, name: Olivia Orga, role: organizer, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z" }
+    MesInscriptions:
+      summary: Inscriptions de Paul Participant
+      value:
+        - { id: 1, title: Meetup JavaScript Lyon, description: "Trois talks courts autour de React 19 et des Server Components, suivis d’un apéro.", date: "2027-03-11T18:00:00.000Z", location: "La Cordée, Lyon", price: 0, currency: EUR, capacity: 40, remainingSeats: 39, organizerId: 2, organizer: { id: 2, name: Olivia Orga }, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T09:00:00.000Z" }
+    Participants:
+      summary: Les 2 inscrits de l'atelier Docker (complet)
+      value:
+        - { eventId: 2, userId: 3, createdAt: "2026-12-02T10:00:00.000Z", user: { id: 3, name: Paul Participant, email: participant@events.local } }
+        - { eventId: 2, userId: 4, createdAt: "2026-12-03T14:30:00.000Z", user: { id: 4, name: Camille Participante, email: camille@events.local } }
+    Inscription:
+      summary: Paul Participant inscrit au Meetup
+      value: { eventId: 1, userId: 3, createdAt: "2026-12-18T10:00:00.000Z" }
 
   schemas:
     CalendarEvent:

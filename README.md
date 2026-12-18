@@ -83,6 +83,8 @@ Tapez `make` seul pour afficher la liste.
 | `make grafana` | Grafana + InfluxDB pour suivre les tests de charge en courbes (http://localhost:3001) ; `make grafana-stop` pour l'arrêter |
 | `make charge-cloud` | Même test, résultats partagés avec l'équipe sur Grafana Cloud k6 (jeton dans `perf/.env`, modèle `perf/.env.example`) |
 | `make lint`    | Vérifie le code du back (ESLint) et le contrat d'API (Spectral) |
+| `make mock`    | Fausse API générée depuis `openapi.yaml` (Prism), sur http://localhost:4010/api, sans back ni base |
+| `make front-mock` | Front en dev branché sur le mock (lancer `make mock` dans un autre terminal) |
 | `make db`      | Ouvre la console MySQL                                         |
 | `make shell`   | Ouvre un shell dans le conteneur de l'API                      |
 | `make reset`   | **Vide la base** et redémarre (comptes de démo recréés)        |
@@ -90,6 +92,20 @@ Tapez `make` seul pour afficher la liste.
 | `make clean-test` | Supprime seulement les données laissées par les tests       |
 | `make install` | Installe les dépendances npm du back en local                  |
 | `make hooks`   | Active le hook pre-commit (compose + lint vérifiés à chaque commit), une fois par clone |
+
+### Travailler sur le front sans le back : le mock de l'API
+
+`make mock` démarre [Prism](https://stoplight.io/open-source/prism), qui lit [backend/openapi.yaml](backend/openapi.yaml)
+et répond comme l'API, sans Node ni MySQL (seul Docker est nécessaire). Dans un autre terminal, `make front-mock` lance
+le front (Vite, http://localhost:5173) branché sur le mock au lieu de l'API.
+
+- **Réponses** : les exemples du contrat (`components/examples`), qui reprennent le jeu de démo des seeds : 3 événements
+  à venir, Olivia Orga connectée en organisatrice, les 2 inscrits de l'atelier Docker… Toute connexion renvoie Olivia Orga.
+- **Requêtes vérifiées** : un corps invalide renvoie 400 et une route protégée appelée sans jeton renvoie 401, comme l'API.
+- **Limites** : le mock ne retient rien (un événement créé n'apparaît pas dans la liste), sert toujours le même
+  exemple quel que soit l'`id`, et n'applique pas les règles métier (rôles, jauge pleine, déjà inscrit).
+- Une route ajoutée au contrat est disponible dans le mock dès qu'on relance `make mock` : le front peut avancer avant
+  que le back l'ait codée. Pensez à lui donner un exemple réaliste, que Spectral (`make lint`) vérifie contre le schéma.
 
 ## Intégration continue
 
