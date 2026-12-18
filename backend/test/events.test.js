@@ -76,6 +76,8 @@ describe("Création d'un événement (POST /api/events)", () => {
     });
     assert.equal(res.status, 201, JSON.stringify(res.body));
     assert.equal(res.body.organizerId, admin.user.id);
+    // L'admin n'est pas un compte de test : on supprime l'événement, sinon il resterait dans l'appli.
+    await api("DELETE", `/api/events/${res.body.id}`, { token: admin.token });
   });
 
   it("exige un jeton (401) et le rôle organizer ou admin (403) [F08b.1] [F08b.4]", async () => {

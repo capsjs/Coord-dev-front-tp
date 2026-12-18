@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "lint:api": "spectral lint openapi.yaml --fail-severity=warn",
     "test:unit": "node --test \"test/unit/**/*.test.js\"",
+    "clean:test-data": "node scripts/clean-test-data.js",
     "matrix": "node scripts/matrice.js",
     "matrix:check": "node scripts/matrice.js --check",
     "docs:build": "node scripts/build-docs.js"
