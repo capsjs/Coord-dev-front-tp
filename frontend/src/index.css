@@ -631,6 +631,19 @@ textarea {
   box-shadow: var(--shadow);
 }
 
+.event-participants-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.event-participants-header h2 {
+  margin: 0;
+}
+
 .event-participants-count {
   color: var(--muted);
 }

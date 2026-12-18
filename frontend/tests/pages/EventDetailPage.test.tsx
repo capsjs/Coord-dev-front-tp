@@ -21,6 +21,7 @@ vi.mock("../../src/api/events", () => ({
 
 vi.mock("../../src/api/registrations", () => ({
   getEventRegistrations: vi.fn(),
+  exportEventRegistrationsCsv: vi.fn(),
   getMyRegistrations: vi.fn(),
   registerToEvent: vi.fn(),
   unregisterFromEvent: vi.fn(),
@@ -38,11 +39,13 @@ const mockedGetEventRegistrations = vi.mocked(getEventRegistrations);
 const mockedGetMyRegistrations = vi.mocked(getMyRegistrations);
 const mockedRegisterToEvent = vi.mocked(registerToEvent);
 
+const ONE_DAY = 24 * 60 * 60 * 1000;
+
 const mockEvent: Event = {
   id: 1,
   title: "Conférence React",
   description: "Découverte de React",
-  date: "2026-12-15T17:00:00.000Z",
+  date: new Date(Date.now() + 7 * ONE_DAY).toISOString(),
   location: "Montpellier",
   price: 15,
   currency: "EUR",
@@ -383,6 +386,44 @@ describe("EventDetailPage", () => {
     }
 
     expect(mockedGetEventRegistrations).not.toHaveBeenCalled();
+  });
+
+  it("[F13.3] affiche le bouton « Exporter en CSV » à l'organisateur propriétaire et à un administrateur", async () => {
+    const managers: User[] = [
+      organizer,
+      { ...organizer, id: 99, role: "admin" },
+    ];
+
+    for (const manager of managers) {
+      mockUser(manager);
+      const { unmount } = renderPage();
+
+      expect(
+        await screen.findByRole("button", { name: "Exporter en CSV" }),
+      ).toBeInTheDocument();
+
+      unmount();
+    }
+  });
+
+  it("[F13.3] masque le bouton « Exporter en CSV » aux autres utilisateurs", async () => {
+    const others: (User | null)[] = [
+      null,
+      { ...organizer, id: 3, role: "participant" },
+      { ...organizer, id: 99, role: "organizer" },
+    ];
+
+    for (const user of others) {
+      mockUser(user);
+      const { unmount } = renderPage();
+
+      await screen.findByRole("heading", { name: "Conférence React" });
+      expect(
+        screen.queryByRole("button", { name: "Exporter en CSV" }),
+      ).not.toBeInTheDocument();
+
+      unmount();
+    }
   });
 
   it("[F10.2] affiche Sans limite si aucune capacité n'est fixée", async () => {

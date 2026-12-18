@@ -15,8 +15,9 @@ export function getRegistrationStatus(
   event: Event,
   isRegistered: boolean,
 ): RegistrationStatus {
-  // Un événement passé est fermé pour tout le monde, visiteurs compris
-  if (new Date(event.date) < new Date()) return "past";
+  // Un événement passé (ou qui commence maintenant) est fermé pour tout le monde.
+  // Même règle que le back : date <= maintenant (voir assertCanRegister).
+  if (new Date(event.date) <= new Date()) return "past";
   if (!user) return event.remainingSeats === 0 ? "full" : "visitor";
   // Le contrat réserve l'inscription au rôle participant (403 sinon)
   if (user.role !== "participant") return "not-allowed";
