@@ -1,9 +1,16 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EventsPage } from "../../src/pages/EventsPage";
 import { getEvents, getCalendarEvents, deleteEvent } from "../../src/api/events";
+import { getMyRegistrations } from "../../src/api/registrations";
 import { useAuth } from "../../src/auth/useAuth";
 import type { Event } from "../../src/types/event";
 
@@ -13,6 +20,10 @@ vi.mock("../../src/api/events", () => ({
   deleteEvent: vi.fn(),
 }));
 
+vi.mock("../../src/api/registrations", () => ({
+  getMyRegistrations: vi.fn(),
+}));
+
 vi.mock("../../src/auth/useAuth", () => ({
   useAuth: vi.fn(),
 }));
@@ -20,6 +31,7 @@ vi.mock("../../src/auth/useAuth", () => ({
 const mockedGetEvents = vi.mocked(getEvents);
 const mockedGetCalendarEvents = vi.mocked(getCalendarEvents);
 const mockedDeleteEvent = vi.mocked(deleteEvent);
+const mockedGetMyRegistrations = vi.mocked(getMyRegistrations);
 const mockedUseAuth = vi.mocked(useAuth);
 
 const mockEvent: Event = {
@@ -394,5 +406,115 @@ describe("Basculeur Liste / Calendrier (F12)", () => {
 
     expect(listButton).toHaveAttribute("aria-pressed", "true");
     expect(await screen.findByText("Conférence React")).toBeInTheDocument();
+  });
+});
+
+describe("Tag « Réservé » sur la vue Liste et la vue Calendrier", () => {
+  const secondEvent: Event = {
+    ...mockEvent,
+    id: 2,
+    title: "Atelier Node.js",
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockedGetEvents.mockResolvedValue([mockEvent, secondEvent]);
+    mockedGetMyRegistrations.mockResolvedValue([mockEvent]);
+    mockedGetCalendarEvents.mockResolvedValue([
+      {
+        id: 1,
+        title: "Conférence React",
+        date: new Date().toISOString(),
+      },
+      {
+        id: 2,
+        title: "Atelier Node.js",
+        date: new Date().toISOString(),
+      },
+    ]);
+  });
+
+  it("affiche le tag « Réservé » sur les événements inscrits du participant en vue Liste et en vue Calendrier", async () => {
+    mockedUseAuth.mockReturnValue({
+      user: {
+        id: 3,
+        name: "Paula Participante",
+        email: "paula@example.com",
+        role: "participant",
+        createdAt: "2026-11-01T10:00:00.000Z",
+        updatedAt: "2026-11-01T10:00:00.000Z",
+      },
+      loading: false,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+    });
+
+    renderPage();
+
+    await screen.findByText("Conférence React");
+    await waitFor(() => {
+      expect(mockedGetMyRegistrations).toHaveBeenCalledTimes(1);
+    });
+
+    const cards = screen.getAllByRole("article");
+    expect(await within(cards[0]).findByText("Réservé")).toBeInTheDocument();
+    expect(within(cards[1]).queryByText("Réservé")).not.toBeInTheDocument();
+
+    // Basculer sur la vue Calendrier : le tag « Réservé » est conservé sans nouvel appel à getMyRegistrations
+    fireEvent.click(screen.getByRole("button", { name: "Calendrier" }));
+
+    const reservedCalendarLink = await screen.findByRole("link", {
+      name: /Conférence React/,
+    });
+    const unreservedCalendarLink = screen.getByRole("link", {
+      name: /Atelier Node.js/,
+    });
+
+    expect(within(reservedCalendarLink).getByText("Réservé")).toBeInTheDocument();
+    expect(
+      within(unreservedCalendarLink).queryByText("Réservé"),
+    ).not.toBeInTheDocument();
+    expect(mockedGetMyRegistrations).toHaveBeenCalledTimes(1);
+  });
+
+  it("n'appelle pas getMyRegistrations et n'affiche aucun tag « Réservé » pour un visiteur ou un organisateur", async () => {
+    mockedUseAuth.mockReturnValue({
+      user: null,
+      loading: false,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+    });
+
+    renderPage();
+
+    await screen.findByText("Conférence React");
+
+    expect(mockedGetMyRegistrations).not.toHaveBeenCalled();
+    expect(screen.queryByText("Réservé")).not.toBeInTheDocument();
+  });
+
+  it("affiche normalement la liste même si la récupération des réservations échoue", async () => {
+    mockedUseAuth.mockReturnValue({
+      user: {
+        id: 3,
+        name: "Paula Participante",
+        email: "paula@example.com",
+        role: "participant",
+        createdAt: "2026-11-01T10:00:00.000Z",
+        updatedAt: "2026-11-01T10:00:00.000Z",
+      },
+      loading: false,
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+    });
+    mockedGetMyRegistrations.mockRejectedValueOnce(new Error("Erreur réseau"));
+
+    renderPage();
+
+    expect(await screen.findByText("Conférence React")).toBeInTheDocument();
+    expect(screen.queryByText("Réservé")).not.toBeInTheDocument();
   });
 });

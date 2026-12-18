@@ -21,6 +21,7 @@ interface DisplayedMonth {
 export interface EventsCalendarProps {
   initialMonth?: Date;
   fetchEvents?: (dateFrom: string, dateTo: string) => Promise<CalendarEvent[]>;
+  registeredEventIds?: ReadonlySet<number>;
 }
 
 function padTwoDigits(value: number): string {
@@ -137,6 +138,7 @@ function formatEventTime(date: string): string {
 export function EventsCalendar({
   initialMonth,
   fetchEvents = getCalendarEvents,
+  registeredEventIds,
 }: EventsCalendarProps) {
   const [today] = useState(() => new Date());
   const [displayedMonth, setDisplayedMonth] = useState<DisplayedMonth>(() => {
@@ -302,25 +304,37 @@ export function EventsCalendar({
                             <ul className="calendar-day-events">
                               {dayEvents.map((event) => {
                                 const time = formatEventTime(event.date);
+                                const isReserved =
+                                  registeredEventIds?.has(event.id) ?? false;
+                                const tooltipParts = [
+                                  time,
+                                  event.title,
+                                  isReserved ? "Réservé" : "",
+                                ].filter(Boolean);
 
                                 return (
                                   <li key={event.id}>
                                     <Link
                                       to={`/events/${event.id}`}
-                                      className="calendar-event-link"
-                                      title={
-                                        time
-                                          ? `${time} — ${event.title}`
-                                          : event.title
-                                      }
+                                      className={`calendar-event-link${isReserved ? " calendar-event-link-reserved" : ""}`}
+                                      title={tooltipParts.join(" — ")}
                                     >
-                                      {time && (
-                                        <time
-                                          dateTime={event.date}
-                                          className="calendar-event-time"
-                                        >
-                                          {time}
-                                        </time>
+                                      {(time || isReserved) && (
+                                        <span className="calendar-event-meta">
+                                          {time && (
+                                            <time
+                                              dateTime={event.date}
+                                              className="calendar-event-time"
+                                            >
+                                              {time}
+                                            </time>
+                                          )}
+                                          {isReserved && (
+                                            <span className="calendar-event-tag">
+                                              Réservé
+                                            </span>
+                                          )}
+                                        </span>
                                       )}
                                       <span className="calendar-event-title">
                                         {event.title}
