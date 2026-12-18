@@ -118,7 +118,7 @@ Stratégie (pyramide, outils, données, seuils, responsabilités) : [plan de tes
 | Unitaires (règles pures, sans API ni base) | `test/unit/` | `npm run test:unit` |
 | Couverture | rapport `coverage/report/index.html` | `make coverage` (depuis la racine) |
 
-- Chaque lancement crée des comptes et événements de test jetables ; `make reset` vide la base.
+- Chaque lancement crée des comptes et événements de test jetables, supprimés à la fin par `make test` (`npm run clean:test-data`) ; `make seed` remet la base à l'état de démo.
 - **Couverture** : seuils minimaux dans [`.c8rc.json`](.c8rc.json) (95 % des lignes, instructions et fonctions ; 85 % des branches). En CI, le job échoue sous ces seuils, affiche un résumé et publie le rapport HTML en artefact (`couverture-back`).
 - **Traçabilité** : chaque critère d'acceptation est une exigence de [`docs/exigences.json`](../docs/exigences.json) (ex. `F01.3`). Un test la cite dans son titre (`it('… [F01.3]')`), et `npm run matrix` génère la [matrice exigence → test → version](../docs/matrice-tracabilite.md). En CI, `npm run matrix:check` échoue si une exigence back livrée n'a aucun test, si un test cite une exigence inconnue ou si la matrice n'est pas à jour.
 

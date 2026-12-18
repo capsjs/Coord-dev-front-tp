@@ -2,7 +2,7 @@ COMPOSE := docker compose
 API_URL ?= http://localhost:3000
 
 .DEFAULT_GOAL := help
-.PHONY: help up down restart build rebuild logs logs-db ps reset test lint install hooks coverage bdd bdd-api charge charge-cloud grafana grafana-stop shell db docs health
+.PHONY: help up down restart build rebuild logs logs-db ps reset seed clean-test test lint install hooks coverage bdd bdd-api charge charge-cloud grafana grafana-stop shell db docs health
 
 help: ## Affiche cette aide
 	@echo "Commandes disponibles :"
@@ -42,6 +42,15 @@ reset: ## Supprime la base et repart de zéro (comptes de démo recréés)
 	$(COMPOSE) down -v
 	$(MAKE) up
 
+seed: ## Remet les données à zéro (admin + jeu de démo : comptes, événements, inscriptions) sans toucher au schéma
+	$(COMPOSE) exec backend node src/reset.js
+
+clean-test: ## Supprime les comptes, événements et inscriptions laissés par les tests (fait après make test / bdd / charge)
+	@# En CI (GitHub définit CI=true), la base est jetable (docker compose down -v) : rien à nettoyer.
+	@if [ -n "$$CI" ]; then echo "[clean] CI : base jetable, nettoyage ignoré"; else \
+		test -d backend/node_modules || (cd backend && npm install); \
+		cd backend && npm run --silent clean:test-data; fi
+
 install: ## Installe les dépendances npm du back (pour les tests / l'éditeur)
 	cd backend && npm install
 
@@ -51,7 +60,8 @@ hooks: ## Active le hook pre-commit de l'équipe (à lancer une fois par clone)
 
 test: ## Lance les tests d'intégration (l'API doit tourner : make up)
 	@test -d backend/node_modules || (cd backend && npm install)
-	cd backend && API_URL=$(API_URL) npm test
+	@# Nettoie les données de test même si un test échoue, puis renvoie le code de sortie des tests.
+	cd backend && API_URL=$(API_URL) npm test; status=$$?; $(MAKE) -s -C .. clean-test; exit $$status
 
 # Les données de couverture sont produites dans le conteneur (chemins /app/src/...) : les tests unitaires
 # et le rapport tournent donc dans un conteneur Node qui monte backend/ sur /app, pour que les chemins correspondent.
@@ -69,7 +79,7 @@ coverage: ## Mesure la couverture du back (tests d'intégration + unitaires) →
 	$(COMPOSE_COVERAGE) up -d --build db backend
 	@echo "Attente de l'API..."
 	@for i in $$(seq 1 60); do curl -sf $(API_URL)/api/health >/dev/null && break; sleep 1; done
-	cd backend && API_URL=$(API_URL) npm test
+	cd backend && API_URL=$(API_URL) npm test; status=$$?; $(MAKE) -s -C .. clean-test; exit $$status
 	@# Arrêt propre (SIGTERM) : Node écrit la couverture à la sortie du processus.
 	$(COMPOSE_COVERAGE) stop backend
 	@# Contrôle : sans fichier de l'API, le rapport ne contiendrait que les tests unitaires.
@@ -91,12 +101,12 @@ bdd: ## Scénarios Gherkin, niveau API et interface (l'API doit tourner : make u
 	@test -d frontend/node_modules || (cd frontend && npm ci)
 	@cd e2e && npx playwright install chromium >/dev/null
 	@for i in $$(seq 1 60); do curl -sf $(API_URL)/api/health >/dev/null && break; sleep 1; done
-	cd e2e && API_URL=$(API_URL) npm test
+	cd e2e && API_URL=$(API_URL) npm test; status=$$?; $(MAKE) -s -C .. clean-test; exit $$status
 
 bdd-api: ## Scénarios Gherkin, niveau API seulement (sans navigateur)
 	@test -d e2e/node_modules || (cd e2e && npm ci)
 	@for i in $$(seq 1 60); do curl -sf $(API_URL)/api/health >/dev/null && break; sleep 1; done
-	cd e2e && API_URL=$(API_URL) npm run test:api
+	cd e2e && API_URL=$(API_URL) npm run test:api; status=$$?; $(MAKE) -s -C .. clean-test; exit $$status
 
 VUS ?= 50
 COMPOSE_CHARGE := $(COMPOSE) -p coord-events-charge -f docker-compose.charge.yml
@@ -107,7 +117,7 @@ charge: ## Test de charge k6 (l'API doit tourner) ; VUS=300 pour un stress ; cou
 	docker run --rm --add-host=host.docker.internal:host-gateway -v "$(CURDIR):/work" -w /work \
 		-e API_URL=http://host.docker.internal:3000 -e VUS=$(VUS) grafana/k6:1.8.3 run \
 		$$(curl -sf http://localhost:8086/ping >/dev/null && echo --out influxdb=http://host.docker.internal:8086/k6) \
-		perf/charge.js
+		perf/charge.js; status=$$?; $(MAKE) -s clean-test; exit $$status
 
 # Jeton Grafana Cloud k6 : lu dans perf/.env (ignoré par Git, modèle perf/.env.example) ou dans l'environnement.
 K6_ENV_FILE := $(if $(wildcard perf/.env),--env-file perf/.env,)
